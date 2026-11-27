@@ -82,7 +82,8 @@
   --ink: var(--marz-oxblood-ink); /* dark brand background */
 
   /* grid */
-  --outer-margin: 8vw;
+  /* 8vw, but on ultrawide and curved screens the content stops at 150rem and centres with wider margins. */
+  --outer-margin: max(8vw, calc((100vw - 150rem) / 2));
   --grid-gap: 6px;
   --grid-col-num: 6;
   --grid-col-unit: calc(((100vw - var(--outer-margin) * 2) - (var(--grid-gap) * (var(--grid-col-num) - 1))) / var(--grid-col-num));
@@ -136,8 +137,13 @@
 
 @layer base {
   html {
-    /* The whole site at 90% scale: every rem-based size (type, spacing, buttons) follows the root size. */
-    font-size: 90%;
+    /*
+     * The whole site at 90% scale: every rem-based size (type, spacing, buttons) follows the root size.
+     * Beyond 2560 × 1440 CSS pixels (4K, 5K, 8K at 100%) the page grows in proportion, so it keeps the same
+     * look instead of shrinking into a corner; the height term keeps ultrawide and curved screens
+     * (e.g. 3440 × 1440) from growing taller than they can show.
+     */
+    font-size: max(90%, min(0.5625vw, 1vh));
     overscroll-behavior: contain;
     scrollbar-width: thin;
     overflow-x: hidden;

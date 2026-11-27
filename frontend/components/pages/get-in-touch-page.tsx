@@ -21,7 +21,7 @@ export function GetInTouchPage() {
 
   return (
     <main id="main">
-      <section className="full-grid bg-surface px-[var(--outer-margin)] py-[clamp(3rem,10vw,6rem)]">
+      <section className="full-grid bg-surface px-[8vw] py-[clamp(3rem,10vw,6rem)]">
         <div className="col-[main] m:col-[col_3/span_8]">
           <p className="surtitle70 mb-3 flex items-center gap-2 text-kicker [&_svg]:size-4">
             <BrandIcon type="contact" />

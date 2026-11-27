@@ -10,7 +10,7 @@ export function WishlistPage() {
   const empty = !list.some((id) => getStyle(id))
 
   return (
-    <main id="main" className="full-grid px-[var(--outer-margin)] py-[clamp(3rem,8vw,5rem)]">
+    <main id="main" className="full-grid px-[8vw] py-[clamp(3rem,8vw,5rem)]">
       <div className="col-[main] m:col-[col_2/span_10]">
         <h1 className="headline50 mb-2">Your wishlist</h1>
         <p className="body40 mb-8 font-light text-dark-grey m:text-lg">Your favourite Marz watches, saved on this device.</p>
