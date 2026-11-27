@@ -1,0 +1,298 @@
+/* Navigation pane geometry. */
+
+.nav-panes {
+  --pane-width: 100vw;
+  --pane-inset: 1.8rem;
+}
+
+@media (min-width: 48rem) {
+  .nav-panes {
+    --pane-width: clamp(384px, 50vw, 1024px);
+    --primary-width: 384px;
+    --sub-width: calc(100vw - 384px);
+    --sub-start: 384px;
+  }
+}
+
+@media (min-width: 896px) {
+  .nav-panes {
+    --primary-width: calc(100vw - 512px);
+    --sub-width: 512px;
+    --sub-start: calc(100vw - 512px);
+  }
+}
+
+@media (min-width: 64.0625rem) {
+  .nav-panes {
+    --pane-width: clamp(512px, 33.3vw, 1280px);
+    --primary-width: var(--pane-width);
+    --sub-width: var(--pane-width);
+    --sub-start: var(--pane-width);
+  }
+}
+
+@media (min-width: 80rem) {
+  .nav-panes {
+    --pane-width: clamp(512px, 33.3vw, 960px);
+  }
+}
+
+/* ---------------------------------------------------------------- Bento (watch cards) */
+
+.bento-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.bento-cell {
+  display: block;
+  position: relative;
+  aspect-ratio: 1.27;
+  overflow: hidden;
+  border-radius: 0.38rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.bento-cell * {
+  pointer-events: none;
+}
+
+.bento-figure {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: rgb(var(--surface));
+}
+
+/* Whole watch visible, white photo backdrop blended into the card. */
+.bento-asset {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  padding: 0.5rem 0.5rem 3rem;
+  box-sizing: border-box;
+  mix-blend-mode: multiply;
+  transition: transform 0.6s var(--ease-out-quart);
+}
+
+.bento-caption {
+  grid-area: 1 / 1;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 0.875rem;
+  width: calc(100% - (1.2rem + 0.38rem * 2));
+  color: rgb(var(--light-black));
+  background: rgb(var(--pure-white) / 0.7);
+  border: 0.75px solid rgb(var(--accent) / 0.06);
+  padding: 0.5rem 0.6rem;
+  height: fit-content;
+  margin: 0 auto 0.38rem;
+  align-self: end;
+  z-index: 2;
+  border-radius: 0.38rem;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-wrap: balance;
+  transition:
+    color 0.3s ease,
+    background-color 0.3s ease;
+}
+
+@media (min-width: 48rem) {
+  .bento-caption {
+    font-size: 14px;
+  }
+}
+
+@media (any-hover: hover) and (any-pointer: fine) {
+  .bento-cell:hover .bento-asset {
+    transform: scale(1.04);
+  }
+  .bento-cell:hover .bento-caption {
+    background-color: rgb(var(--accent));
+    color: rgb(var(--pure-white));
+  }
+}
+
+/* The card of the current page is outlined, like the reference's highlighted card. */
+.bento-cell.active {
+  cursor: default;
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: -2px;
+}
+
+.bento-cell.active .bento-caption {
+  background-color: rgb(var(--accent));
+  color: rgb(var(--pure-white));
+}
+
+/* ------------------------------------------------------- Menu actions */
+
+.nav-action {
+  --sub-nav-back-height: 2.375rem;
+  height: var(--sub-nav-back-height);
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  width: calc(100% - 2rem);
+  text-decoration: none;
+  color: currentColor;
+  border: 1px solid rgb(var(--grey));
+  border-radius: 50px;
+  padding-inline: 1rem;
+  justify-content: center;
+  align-items: center;
+  column-gap: 0.5rem;
+  text-align: center;
+  transition: border-color 300ms;
+}
+
+@media (min-width: 48rem) {
+  .nav-action {
+    --sub-nav-back-height: 2.75rem;
+    height: calc(var(--sub-nav-back-height) - 0.125rem);
+    font-size: 16px;
+  }
+}
+
+@media (any-hover: hover) and (any-pointer: fine) {
+  .nav-action:hover {
+    border-color: rgb(var(--accent));
+  }
+}
+
+/* ------------------------------------------------------- Sub navigation (ref: nav-v2/Sub.js) */
+
+/*
+ * One pane that is both the bottom pill and the centred card. Animated variables (0 → 1):
+ * --pinned (top bar hidden), --force (footer on screen), --installed (first appearance),
+ * --expanded (card open) and --display (card content shown).
+ */
+.sub-pane {
+  --collapsed-height: 3.375rem;
+  --pane-width: min(90vw, max(55vw, 512px), 512px);
+  --expanded-height: min(80dvh, var(--height, var(--pane-width)));
+  --collapsed-bottom: calc(
+    3.5vh - (3.5vh + var(--collapsed-height)) * max(1 - max(var(--pinned, 0), var(--expanded, 0)), var(--force, 0))
+  );
+  --expanded-bottom: calc((100dvh - var(--expanded-height)) * 0.5);
+
+  position: absolute;
+  width: var(--pane-width);
+  height: calc(var(--collapsed-height) + (var(--expanded-height) - var(--collapsed-height)) * var(--expanded, 0));
+  inset-inline-start: calc((100% - var(--pane-width)) * 0.5);
+  inset-block-end: calc(
+    var(--collapsed-bottom) + (var(--expanded-bottom) - var(--collapsed-bottom)) * var(--expanded, 0)
+  );
+  border-radius: 0.38rem;
+  opacity: clamp(0, max(var(--pinned, 0), var(--force, 0), var(--expanded, 0)) * 2, 1);
+  background: rgb(var(--marz-porcelain) / calc(0.7 + 0.3 * var(--expanded, 0)));
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  pointer-events: none;
+  transition: background 300ms;
+}
+
+@media (any-hover: hover) and (any-pointer: fine) {
+  .sub-pane:hover {
+    background: rgb(var(--marz-porcelain) / calc(0.9 + 0.3 * var(--expanded, 0)));
+  }
+}
+
+/* First appearance: the pill grows from its centre, then its label and chevron slide in from each side. */
+.sub-pane[data-installed="false"] {
+  transform: scale(var(--installed, 0));
+  transform-origin: center;
+}
+
+.sub-pane[data-installed="false"] .sub-toggle {
+  --t: clamp(0, (var(--installed, 0) - 0.8) * 5, 1);
+}
+
+.sub-pane[data-installed="false"] .sub-toggle > * {
+  opacity: var(--t);
+}
+
+.sub-pane[data-installed="false"] .sub-toggle > :nth-child(1) {
+  transform: translate3d(calc((1 - var(--t)) * -5rem), 0, 0);
+}
+
+.sub-pane[data-installed="false"] .sub-toggle > :nth-child(2) {
+  transform: translate3d(calc((1 - var(--t)) * 5rem), 0, 0);
+}
+
+.sub-toggle {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 100%;
+  height: 3.375rem;
+  padding: 0;
+  border: none;
+  border-radius: 0.38rem;
+  background: transparent;
+  color: rgb(var(--marz-oxblood-ink));
+  line-height: 1.375rem;
+  opacity: calc(1 - var(--expanded, 0));
+  box-shadow: 0 4px 28px 0 rgb(0 0 0 / 0.1);
+  overflow: hidden;
+  transition: box-shadow 300ms;
+}
+
+@media (any-hover: hover) and (any-pointer: fine) {
+  .sub-toggle:hover {
+    cursor: pointer;
+    box-shadow: 0 4px 28px 0 rgb(0 0 0 / 0.15);
+  }
+  .sub-toggle:hover .sub-toggle-icon svg {
+    color: rgb(var(--accent));
+  }
+}
+
+.sub-content {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.sub-content[data-scrollable="true"] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sub-content > .sub-wrap {
+  padding: 1.8rem;
+  opacity: var(--display, 0);
+}
+
+.sub-close,
+.sub-back {
+  opacity: clamp(0, (var(--display, 0) - 0.3) * 1.5, 1);
+}
+
+.sub-back {
+  position: absolute;
+  bottom: calc((1.88rem + 2.25rem) * -1);
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 2.25rem;
+}
+
+@media (max-height: 667px) {
+  .sub-back {
+    bottom: max(-2.25rem - 5px, (1.88rem + 2.25rem) * -1);
+  }
+}

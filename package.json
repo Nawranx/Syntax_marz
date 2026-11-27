@@ -1,0 +1,14 @@
+{
+  "name": "marz-workspace",
+  "private": true,
+  "scripts": {
+    "setup": "cd frontend && bun install",
+    "dev": "cd frontend && bun run dev",
+    "build": "cd frontend && bun run build",
+    "start": "cd frontend && bun run start",
+    "lint": "cd frontend && bun run lint",
+    "typecheck": "cd frontend && bun run typecheck",
+    "import:collection": "cd frontend && bun run import:collection"
+  },
+  "packageManager": "bun@1.3.14"
+}

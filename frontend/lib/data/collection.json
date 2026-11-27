@@ -1,0 +1,259 @@
+[
+ {
+  "slug": "kd-dadz-onyx",
+  "name": "KD DADZ ONYX",
+  "images": [
+   "/images/watches/kd-dadz-onyx/1.webp",
+   "/images/watches/kd-dadz-onyx/2.webp",
+   "/images/watches/kd-dadz-onyx/3.webp",
+   "/images/watches/kd-dadz-onyx/4.webp",
+   "/images/watches/kd-dadz-onyx/5.webp",
+   "/images/watches/kd-dadz-onyx/6.webp",
+   "/images/watches/kd-dadz-onyx/7.webp",
+   "/images/watches/kd-dadz-onyx/8.webp",
+   "/images/watches/kd-dadz-onyx/9.webp",
+   "/images/watches/kd-dadz-onyx/10.webp",
+   "/images/watches/kd-dadz-onyx/11.webp",
+   "/images/watches/kd-dadz-onyx/12.webp"
+  ]
+ },
+ {
+  "slug": "kd-dadz-prime",
+  "name": "KD Dadz Prime",
+  "images": [
+   "/images/watches/kd-dadz-prime/1.webp",
+   "/images/watches/kd-dadz-prime/2.webp",
+   "/images/watches/kd-dadz-prime/3.webp",
+   "/images/watches/kd-dadz-prime/4.webp",
+   "/images/watches/kd-dadz-prime/5.webp",
+   "/images/watches/kd-dadz-prime/6.webp",
+   "/images/watches/kd-dadz-prime/7.webp",
+   "/images/watches/kd-dadz-prime/8.webp",
+   "/images/watches/kd-dadz-prime/9.webp",
+   "/images/watches/kd-dadz-prime/10.webp",
+   "/images/watches/kd-dadz-prime/11.webp",
+   "/images/watches/kd-dadz-prime/12.webp",
+   "/images/watches/kd-dadz-prime/13.webp",
+   "/images/watches/kd-dadz-prime/14.webp",
+   "/images/watches/kd-dadz-prime/15.webp",
+   "/images/watches/kd-dadz-prime/16.webp",
+   "/images/watches/kd-dadz-prime/17.webp",
+   "/images/watches/kd-dadz-prime/18.webp",
+   "/images/watches/kd-dadz-prime/19.webp",
+   "/images/watches/kd-dadz-prime/20.webp",
+   "/images/watches/kd-dadz-prime/21.webp",
+   "/images/watches/kd-dadz-prime/22.webp",
+   "/images/watches/kd-dadz-prime/23.webp",
+   "/images/watches/kd-dadz-prime/24.webp"
+  ]
+ },
+ {
+  "slug": "marz-jubilee",
+  "name": "Marz Jubilee",
+  "images": [
+   "/images/watches/marz-jubilee/1.webp",
+   "/images/watches/marz-jubilee/2.webp",
+   "/images/watches/marz-jubilee/3.webp",
+   "/images/watches/marz-jubilee/4.webp",
+   "/images/watches/marz-jubilee/5.webp",
+   "/images/watches/marz-jubilee/6.webp",
+   "/images/watches/marz-jubilee/7.webp"
+  ]
+ },
+ {
+  "slug": "marz-onyx",
+  "name": "MARZ ONYX",
+  "images": [
+   "/images/watches/marz-onyx/1.webp",
+   "/images/watches/marz-onyx/2.webp",
+   "/images/watches/marz-onyx/3.webp",
+   "/images/watches/marz-onyx/4.webp",
+   "/images/watches/marz-onyx/5.webp",
+   "/images/watches/marz-onyx/6.webp",
+   "/images/watches/marz-onyx/7.webp",
+   "/images/watches/marz-onyx/8.webp"
+  ]
+ },
+ {
+  "slug": "marz-orient",
+  "name": "Marz Orient",
+  "images": [
+   "/images/watches/marz-orient/1.webp",
+   "/images/watches/marz-orient/2.webp",
+   "/images/watches/marz-orient/3.webp",
+   "/images/watches/marz-orient/4.webp",
+   "/images/watches/marz-orient/5.webp",
+   "/images/watches/marz-orient/6.webp",
+   "/images/watches/marz-orient/7.webp",
+   "/images/watches/marz-orient/8.webp"
+  ]
+ },
+ {
+  "slug": "resident-charm",
+  "name": "Resident Charm",
+  "images": [
+   "/images/watches/resident-charm/1.webp",
+   "/images/watches/resident-charm/2.webp",
+   "/images/watches/resident-charm/3.webp",
+   "/images/watches/resident-charm/4.webp"
+  ]
+ },
+ {
+  "slug": "resident-classic",
+  "name": "Resident classic",
+  "images": [
+   "/images/watches/resident-classic/1.webp",
+   "/images/watches/resident-classic/2.webp",
+   "/images/watches/resident-classic/3.webp",
+   "/images/watches/resident-classic/4.webp",
+   "/images/watches/resident-classic/5.webp",
+   "/images/watches/resident-classic/6.webp",
+   "/images/watches/resident-classic/7.webp",
+   "/images/watches/resident-classic/8.webp",
+   "/images/watches/resident-classic/9.webp",
+   "/images/watches/resident-classic/10.webp",
+   "/images/watches/resident-classic/11.webp",
+   "/images/watches/resident-classic/12.webp",
+   "/images/watches/resident-classic/13.webp"
+  ]
+ },
+ {
+  "slug": "resident-edge",
+  "name": "Resident Edge",
+  "images": [
+   "/images/watches/resident-edge/1.webp",
+   "/images/watches/resident-edge/2.webp",
+   "/images/watches/resident-edge/3.webp",
+   "/images/watches/resident-edge/4.webp"
+  ]
+ },
+ {
+  "slug": "resident-elite",
+  "name": "Resident Elite",
+  "images": [
+   "/images/watches/resident-elite/1.webp",
+   "/images/watches/resident-elite/2.webp",
+   "/images/watches/resident-elite/3.webp",
+   "/images/watches/resident-elite/4.webp",
+   "/images/watches/resident-elite/5.webp",
+   "/images/watches/resident-elite/6.webp",
+   "/images/watches/resident-elite/7.webp",
+   "/images/watches/resident-elite/8.webp",
+   "/images/watches/resident-elite/9.webp",
+   "/images/watches/resident-elite/10.webp",
+   "/images/watches/resident-elite/11.webp",
+   "/images/watches/resident-elite/12.webp",
+   "/images/watches/resident-elite/13.webp",
+   "/images/watches/resident-elite/14.webp",
+   "/images/watches/resident-elite/15.webp"
+  ]
+ },
+ {
+  "slug": "resident-grace",
+  "name": "Resident Grace",
+  "images": [
+   "/images/watches/resident-grace/1.webp",
+   "/images/watches/resident-grace/2.webp",
+   "/images/watches/resident-grace/3.webp",
+   "/images/watches/resident-grace/4.webp",
+   "/images/watches/resident-grace/5.webp",
+   "/images/watches/resident-grace/6.webp",
+   "/images/watches/resident-grace/7.webp"
+  ]
+ },
+ {
+  "slug": "resident-halo",
+  "name": "Resident Halo",
+  "images": [
+   "/images/watches/resident-halo/1.webp",
+   "/images/watches/resident-halo/2.webp",
+   "/images/watches/resident-halo/3.webp",
+   "/images/watches/resident-halo/4.webp",
+   "/images/watches/resident-halo/5.webp",
+   "/images/watches/resident-halo/6.webp",
+   "/images/watches/resident-halo/7.webp",
+   "/images/watches/resident-halo/8.webp",
+   "/images/watches/resident-halo/9.webp",
+   "/images/watches/resident-halo/10.webp",
+   "/images/watches/resident-halo/11.webp",
+   "/images/watches/resident-halo/12.webp",
+   "/images/watches/resident-halo/13.webp",
+   "/images/watches/resident-halo/14.webp"
+  ]
+ },
+ {
+  "slug": "resident-icon",
+  "name": "Resident Icon",
+  "images": [
+   "/images/watches/resident-icon/1.webp",
+   "/images/watches/resident-icon/2.webp",
+   "/images/watches/resident-icon/3.webp",
+   "/images/watches/resident-icon/4.webp",
+   "/images/watches/resident-icon/5.webp",
+   "/images/watches/resident-icon/6.webp",
+   "/images/watches/resident-icon/7.webp",
+   "/images/watches/resident-icon/8.webp",
+   "/images/watches/resident-icon/9.webp",
+   "/images/watches/resident-icon/10.webp"
+  ]
+ },
+ {
+  "slug": "resident-lbg-gold",
+  "name": "Resident LBG Gold",
+  "images": [
+   "/images/watches/resident-lbg-gold/1.webp",
+   "/images/watches/resident-lbg-gold/2.webp",
+   "/images/watches/resident-lbg-gold/3.webp",
+   "/images/watches/resident-lbg-gold/4.webp",
+   "/images/watches/resident-lbg-gold/5.webp",
+   "/images/watches/resident-lbg-gold/6.webp",
+   "/images/watches/resident-lbg-gold/7.webp",
+   "/images/watches/resident-lbg-gold/8.webp"
+  ]
+ },
+ {
+  "slug": "resident-lbg-silver",
+  "name": "Resident LBG Silver",
+  "images": [
+   "/images/watches/resident-lbg-silver/1.webp",
+   "/images/watches/resident-lbg-silver/2.webp",
+   "/images/watches/resident-lbg-silver/3.webp",
+   "/images/watches/resident-lbg-silver/4.webp",
+   "/images/watches/resident-lbg-silver/5.webp"
+  ]
+ },
+ {
+  "slug": "resident-prime",
+  "name": "Resident Prime",
+  "images": [
+   "/images/watches/resident-prime/1.webp",
+   "/images/watches/resident-prime/2.webp",
+   "/images/watches/resident-prime/3.webp",
+   "/images/watches/resident-prime/4.webp",
+   "/images/watches/resident-prime/5.webp",
+   "/images/watches/resident-prime/6.webp"
+  ]
+ },
+ {
+  "slug": "resident-radiant",
+  "name": "Resident Radiant",
+  "images": [
+   "/images/watches/resident-radiant/1.webp",
+   "/images/watches/resident-radiant/2.webp",
+   "/images/watches/resident-radiant/3.webp",
+   "/images/watches/resident-radiant/4.webp",
+   "/images/watches/resident-radiant/5.webp",
+   "/images/watches/resident-radiant/6.webp",
+   "/images/watches/resident-radiant/7.webp",
+   "/images/watches/resident-radiant/8.webp",
+   "/images/watches/resident-radiant/9.webp",
+   "/images/watches/resident-radiant/10.webp",
+   "/images/watches/resident-radiant/11.webp",
+   "/images/watches/resident-radiant/12.webp",
+   "/images/watches/resident-radiant/13.webp",
+   "/images/watches/resident-radiant/14.webp",
+   "/images/watches/resident-radiant/15.webp",
+   "/images/watches/resident-radiant/16.webp"
+  ]
+ }
+]

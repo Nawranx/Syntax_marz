@@ -1,0 +1,32 @@
+/*
+ * MARZ brand palette, v2 (MARZ_Brand_Guidelines_v2.pdf, 06_Colors): the single source for every colour of
+ * the site. Values are "r g b" triplets so they can be used with an opacity: rgb(var(--marz-bordeaux) / 0.8).
+ * The same colours, in hex, are in brand.ts for code that cannot read CSS (manifest, icons).
+ *
+ * One job per colour (balance on every screen: 60% Ink, 20% Porcelain, 12% Bordeaux, 6% Rose Gold):
+ *   oxblood-ink  main dark background; body text on light (16.9:1 on Porcelain)
+ *   porcelain    light reading background (never pure white); text on Bordeaux (12.9:1)
+ *   bordeaux     panels, cards, banners; headings and links on light (12.9:1 on Porcelain)
+ *   rose-gold    accent only: logo, main buttons (Ink text, 7.4:1), links and thin lines on dark
+ *   blush        body text and headings on dark (13:1 on Ink)
+ *   dusk-mauve   small quiet text on dark only (8.2:1 on Ink)
+ *   plum-grey    small quiet text on light only (9:1 on Porcelain)
+ *   wax-moss     rare signature accent, light backgrounds only (max 2%)
+ *
+ * Never: Rose Gold text on Porcelain, Bordeaux text on Ink, gradients between brand colours.
+ */
+
+:root {
+  --marz-oxblood-ink: 26 10 14; /* #1A0A0E */
+  --marz-porcelain: 246 239 235; /* #F6EFEB */
+  --marz-bordeaux: 74 22 36; /* #4A1624 */
+  --marz-rose-gold: 201 149 127; /* #C9957F */
+  --marz-blush: 232 207 200; /* #E8CFC8 */
+  --marz-dusk-mauve: 191 162 167; /* #BFA2A7 */
+  --marz-plum-grey: 85 57 64; /* #553940 */
+  --marz-wax-moss: 75 74 44; /* #4B4A2C */
+
+  /* Tints of the palette for shapes only (never for text). */
+  --marz-porcelain-deep: 239 226 220; /* #EFE2DC, Porcelain towards Blush: product photo surfaces */
+  --marz-rose-gold-light: 222 184 166; /* #DEB8A6, top of the Rose Gold button glass */
+}

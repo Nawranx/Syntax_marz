@@ -1,0 +1,65 @@
+# One ignore file for the whole project (covers frontend/ too).
+
+# dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# bun only: never commit other package managers' files
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+.yarn/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# next.js / build output
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# testing
+test-results/
+playwright-report/
+
+# env files: keep secrets out of git; .env.example stays as a template
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# vercel
+.vercel
+
+# AI / editor files
+.claude/
+CLAUDE.md
+AGENTS.md
+.vscode/
+.idea/
+
+# documentation and helper scripts (local only)
+*.md
+frontend/scripts/
+
+# misc
+.DS_Store
+Thumbs.db
+*.pem
+
+# brand source files (the site uses the copies in frontend/public, frontend/app and frontend/brand)
+MARZ_Brand_Kit.zip
+MARZ_Brand_Kit/
+MARZ_Brand_Guidelines_v2.pdf
+*.zip
+
+# reference website capture (design research only)
+refence/
+
+# local Claude Code history
+.claude-code-history/

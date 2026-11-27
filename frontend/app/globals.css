@@ -1,0 +1,762 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "../brand/brand.css";
+@import "../components/navigation/navigation.css";
+
+/* Marz design tokens: colour roles taken from the brand palette (brand/brand.css). */
+
+@theme {
+  --breakpoint-xs: 24rem;
+  --breakpoint-s: 30rem;
+  --breakpoint-m: 48rem;
+  --breakpoint-l: 64.0625rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-xxl: 90rem;
+  --breakpoint-xxxl: 120rem;
+
+  --font-primary: var(--font-manrope), Manrope, Helvetica, Arial, sans-serif;
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@theme inline {
+  /* Role colours (triplets below), usable with an opacity: bg-accent/80. */
+  --color-accent: rgb(var(--accent));
+  --color-on-accent: rgb(var(--on-accent));
+  --color-light-black: rgb(var(--light-black));
+  --color-dark-grey: rgb(var(--dark-grey));
+  --color-grey: rgb(var(--grey));
+  --color-another-light-grey: rgb(var(--another-light-grey));
+  --color-light-grey: rgb(var(--light-grey));
+  --color-surface: rgb(var(--surface));
+  --color-kicker: rgb(var(--kicker));
+  --color-pure-white: rgb(var(--pure-white));
+
+  /* Brand colours by name (v2 palette), for the few places that need one directly. */
+  --color-ink: rgb(var(--marz-oxblood-ink));
+  --color-porcelain: rgb(var(--marz-porcelain));
+  --color-bordeaux: rgb(var(--marz-bordeaux));
+  --color-rose-gold: rgb(var(--marz-rose-gold));
+  --color-blush: rgb(var(--marz-blush));
+  --color-dusk-mauve: rgb(var(--marz-dusk-mauve));
+  --color-plum-grey: rgb(var(--marz-plum-grey));
+  --color-wax-moss: rgb(var(--marz-wax-moss));
+  /* Earlier names, kept so existing classes follow the new palette. */
+  --color-burgundy: rgb(var(--marz-bordeaux));
+  --color-rose: rgb(var(--marz-rose-gold));
+  --color-mauve: rgb(var(--marz-dusk-mauve));
+  --color-night: rgb(var(--marz-oxblood-ink));
+  --color-olive: rgb(var(--marz-wax-moss));
+  /* No pure white pages (brand v2): white means Porcelain. */
+  --color-white: rgb(var(--marz-porcelain));
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-ring: var(--ring);
+  --color-border: var(--border);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --font-sans: var(--font-primary);
+  --radius-lg: var(--radius);
+}
+
+:root {
+  /* Colour roles as rgb triplets (used as rgb(var(--x) / a)). */
+  --accent: var(--marz-bordeaux); /* headings, links and active states on light; brand panels */
+  --on-accent: var(--marz-blush); /* text and icons on Bordeaux or Ink */
+  --light-black: var(--marz-oxblood-ink); /* body text on light */
+  --dark-grey: var(--marz-plum-grey); /* secondary text on light */
+  --grey: var(--marz-dusk-mauve); /* borders, inactive marks (shapes, not text) */
+  --another-light-grey: var(--marz-blush); /* hover fills */
+  --light-grey: var(--marz-porcelain); /* footer, fields */
+  --surface: var(--marz-porcelain-deep); /* product photo backgrounds */
+  --kicker: var(--marz-bordeaux); /* small uppercase labels */
+  --pure-white: var(--marz-porcelain); /* page background: Porcelain, never pure white */
+  --rose-gold: var(--marz-rose-gold); /* accent: logo, main button, links on dark */
+  --ink: var(--marz-oxblood-ink); /* dark brand background */
+
+  /* grid */
+  --outer-margin: 8vw;
+  --grid-gap: 6px;
+  --grid-col-num: 6;
+  --grid-col-unit: calc(((100vw - var(--outer-margin) * 2) - (var(--grid-gap) * (var(--grid-col-num) - 1))) / var(--grid-col-num));
+
+  /* vertical rhythm */
+  --s-h-space: 4vh;
+  --m-h-space: 7vh;
+  --l-h-space: 10vh;
+  --xl-h-space: 120vw;
+  --btn-height: 2.5rem;
+
+  /* navigation */
+  --nav-main-bar-height: clamp(3.75rem, calc(3.352rem + 1.634vw), 5.313rem);
+  --nav-main-bar-pinned: 1;
+  --nav-sub-toggle-pinned: 0;
+  --nav-sub-toggle-force-unpinned: 0;
+
+  /* shadcn primitives mapped onto the brand palette */
+  --background: rgb(var(--pure-white));
+  --foreground: rgb(var(--light-black));
+  --popover: rgb(var(--pure-white));
+  --popover-foreground: rgb(var(--light-black));
+  --primary: rgb(var(--accent));
+  --primary-foreground: rgb(var(--on-accent));
+  --muted: rgb(var(--light-grey));
+  --muted-foreground: rgb(var(--dark-grey));
+  --border: rgb(var(--grey));
+  --ring: rgb(var(--accent));
+  --radius: 0.625rem;
+
+  color-scheme: light;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --grid-gap: 8px;
+    --grid-col-num: 12;
+    --s-h-space: 5vh;
+    --m-h-space: 10vh;
+    --l-h-space: 15vh;
+    --xl-h-space: 40vw;
+    --btn-height: 2.75rem;
+  }
+}
+
+::selection {
+  background: rgb(var(--accent));
+  color: rgb(var(--on-accent));
+  -webkit-text-fill-color: rgb(var(--on-accent));
+}
+
+@layer base {
+  html {
+    /* The whole site at 90% scale: every rem-based size (type, spacing, buttons) follows the root size. */
+    font-size: 90%;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    overflow-x: hidden;
+    scrollbar-gutter: stable;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: rgb(var(--pure-white));
+    color: rgb(var(--light-black));
+    font-family: var(--font-primary);
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  html.scroll-lock {
+    overflow: hidden;
+  }
+
+  html.scroll-lock body {
+    touch-action: none;
+  }
+
+  main {
+    position: relative;
+    z-index: 0;
+  }
+
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :is(h1, h2, h3, h4, h5, h6, p, ul, ol, dd, figure) {
+    font-size: inherit;
+    line-height: inherit;
+    margin: 0;
+    padding: 0;
+  }
+
+  :is(ul, ol) {
+    list-style-type: none;
+  }
+
+  sup {
+    font-size: 60%;
+    line-height: 0;
+    vertical-align: super;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Typography scale (ref: css/text.js). min viewport 640px, max viewport 1920px.
+ * Headlines in Cormorant Garamond 500, labels in Manrope 700 uppercase with 0.1em tracking (brand v2).
+ * ------------------------------------------------------------------------ */
+
+@utility headline200 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(5rem, 1.25rem + 9.375vw, 12.5rem);
+  line-height: 1;
+  @media (min-width: 48rem) {
+    line-height: 0.95;
+  }
+}
+
+@utility headline100 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2.75rem, 1rem + 4.37vw, 6.25rem);
+  line-height: 1;
+  @media (min-width: 48rem) {
+    line-height: 0.95;
+  }
+}
+
+@utility headline70 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2.25rem, 1.1875rem + 2.6563vw, 4.375rem);
+  line-height: 1.18;
+  @media (min-width: 48rem) {
+    line-height: 1;
+    padding-bottom: 0.45rem;
+  }
+}
+
+@utility headline50 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.875rem, 1.25rem + 1.5625vw, 3.125rem);
+  line-height: 1.2;
+}
+
+@utility headline40 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.625rem, 1.1875rem + 1.0938vw, 2.5rem);
+  line-height: 1.2;
+}
+
+@utility headline30 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.375rem, 1.25rem + 0.3125vw, 1.625rem);
+  line-height: 1.31;
+}
+
+@utility body250 {
+  font-size: clamp(1.5rem, 1rem + 1.25vw, 2.5rem);
+  line-height: 1.433;
+}
+
+@utility body100 {
+  font-size: clamp(1.25rem, 0.9375rem + 0.7813vw, 1.875rem);
+  line-height: 1.334;
+}
+
+@utility body70 {
+  font-size: clamp(1.125rem, 0.9375rem + 0.4688vw, 1.5rem);
+  line-height: 1.585;
+}
+
+@utility body50 {
+  font-size: clamp(1.125rem, 1.0625rem + 0.1563vw, 1.25rem);
+  line-height: 1.6;
+}
+
+@utility body40 {
+  font-size: clamp(0.875rem, 0.8125rem + 0.156vw, 1rem);
+  line-height: 1.25;
+}
+
+@utility legend150 {
+  font-weight: 700;
+  font-size: clamp(0.875rem, 0.25rem + 1.5625vw, 2.125rem);
+  line-height: 1;
+}
+
+@utility legend120 {
+  font-weight: 300;
+  font-size: clamp(0.875rem, 0.4375rem + 1.0938vw, 1.75rem);
+  line-height: 1.075;
+}
+
+@utility legend110 {
+  font-size: clamp(1rem, 0.9375rem + 0.1563vw, 1.125rem);
+  line-height: 1.375;
+}
+
+@utility legend100 {
+  font-size: clamp(0.75rem, 0.625rem + 0.3125vw, 1rem);
+  line-height: 1.375;
+}
+
+@utility legend90 {
+  font-size: clamp(0.75rem, 0.6875rem + 0.1563vw, 0.875rem);
+  line-height: 1.375;
+}
+
+@utility legend80 {
+  font-size: clamp(0.625rem, 0.5rem + 0.3125vw, 0.875rem);
+  line-height: 1.43;
+}
+
+@utility surtitle100 {
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: clamp(0.8125rem, 0.5938rem + 0.5469vw, 1.25rem);
+  line-height: 1.4;
+}
+
+@utility surtitle70 {
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: clamp(0.6875rem, 0.5938rem + 0.2344vw, 0.875rem);
+  line-height: 1.43;
+}
+
+@utility surtitle50 {
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: clamp(0.5625rem, 0.4688rem + 0.2344vw, 0.75rem);
+  line-height: 1.42;
+}
+
+@utility visually-hidden {
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+/* Grid spanning the whole viewport with the 8vw outer margins (ref: css/grid.js fullGrid). */
+@utility full-grid {
+  display: grid;
+  column-gap: var(--grid-gap);
+  width: 100%;
+  grid-template-columns:
+    [doc-start] calc(var(--outer-margin) - var(--grid-gap))
+    [main-start] repeat(var(--grid-col-num), [col] minmax(0, 1fr))
+    [col main-end] calc(var(--outer-margin) - var(--grid-gap))
+    [doc-end];
+}
+
+/* ---------------------------------------------------------------------------
+ * Buttons
+ * ------------------------------------------------------------------------ */
+
+@utility btn {
+  --gap: 0.5rem;
+  --padding: 1.875rem;
+  align-items: center;
+  box-sizing: border-box;
+  column-gap: var(--gap);
+  display: inline-flex;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  justify-content: center;
+  line-height: normal;
+  text-decoration: none;
+  transition:
+    background 0.3s,
+    color 0.3s,
+    border-color 0.3s;
+  white-space: nowrap;
+  width: fit-content;
+  user-select: none;
+  color: var(--text, inherit);
+  border: 0;
+  background-color: transparent;
+  cursor: pointer;
+  @media (min-width: 48rem) {
+    --padding: 2.1875rem;
+  }
+}
+
+/*
+ * Liquid glass (ref: Framer "Liquid Glass Buttons" and "Glass Submit Button"): a tinted fill (--container)
+ * under a soft glass surface. Inset shadows light the edges and shade the shoulder, a reflection sweeps
+ * across on hover, the button lifts on hover and squashes slightly when pressed. Text colour is --text.
+ */
+@utility glass {
+  --glass-edge: #ffffffcc;
+  --glass-edge-low: #ffffffaa;
+  --glass-shoulder: #0000002e;
+  --glass-floor: #ffffffb0;
+  --glass-lift: 0px;
+  --glass-shine: 100%;
+  color: var(--text, #26282d);
+  text-shadow: var(--glass-text-shadow, 0 1px 1px #ffffff45);
+  background:
+    linear-gradient(112deg, #fff0 27%, #ffffff03 32%, #ffffff42 42%, #ffffff70 46%, #ffffff18 53%, #fff0 61%) var(--glass-shine) 0 / 300% 100% no-repeat,
+    linear-gradient(150deg, #ffffff32, #ffffff08 42%, #ffffff24),
+    var(--container, rgb(var(--marz-porcelain) / 0.9));
+  box-shadow:
+    inset 0 1px 1px var(--glass-edge),
+    inset 0 -1px 1px var(--glass-edge-low),
+    inset 1px 0 0.5px var(--glass-edge-low),
+    inset -1px 0 0.5px #00000020,
+    inset 0 9px 12px -8px var(--glass-shoulder),
+    inset 0 -9px 9px -7px var(--glass-floor),
+    0 1px 1px #00000028,
+    0 calc(4px + var(--glass-lift)) calc(5px + var(--glass-lift)) -3px #00000038,
+    0 calc(12px + 2 * var(--glass-lift)) calc(20px + 3 * var(--glass-lift)) -10px #00000035,
+    var(--glass-glow, 0 0 #0000);
+  -webkit-backdrop-filter: blur(2.5px) saturate(1.08);
+  backdrop-filter: blur(2.5px) saturate(1.08);
+  transform: translateY(calc(var(--glass-lift) * -0.5));
+  transition:
+    background-position 0.8s cubic-bezier(0.25, 0.1, 0.25, 1),
+    box-shadow 0.35s cubic-bezier(0.34, 1.4, 0.64, 1),
+    transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1),
+    color 0.3s;
+  & svg {
+    filter: drop-shadow(var(--glass-icon-shadow, 0 1px 0 #ffffff60));
+  }
+  @media (hover: hover) {
+    &:hover {
+      --glass-lift: 3px;
+      --glass-shine: 0%;
+      --glass-edge: #ffffffee;
+    }
+  }
+  &:active {
+    --glass-lift: 0px;
+    transform: translateY(1px) scale(0.988, 0.965);
+    transition-duration: 0.8s, 0.12s, 0.12s, 0.3s;
+  }
+  &:focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 4px;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Glass pill: the main button shape. */
+@utility btn-filled {
+  @apply glass;
+  border-radius: 9999px;
+  height: var(--btn-height);
+  padding-inline: var(--padding);
+}
+
+/* Rose Gold glass with Oxblood Ink text (7.4:1): the one main action per screen (brand v2). */
+@utility btn-dark {
+  --container: linear-gradient(180deg, rgb(var(--marz-rose-gold-light)), rgb(var(--marz-rose-gold)));
+  --text: rgb(var(--marz-oxblood-ink));
+  --glass-text-shadow: 0 1px 1px #ffffff40;
+  --glass-icon-shadow: 0 1px 0 #ffffff40;
+  --glass-edge: #ffffffb3;
+  --glass-edge-low: #ffffff59;
+  --glass-shoulder: #4a162447;
+  --glass-floor: #ffffff66;
+  @media (hover: hover) {
+    &:hover {
+      --container: linear-gradient(180deg, rgb(var(--marz-rose-gold)), rgb(186 131 108));
+      --glass-edge: #ffffffd9;
+      --glass-glow: 0 10px 28px -8px rgb(var(--marz-rose-gold) / 0.75);
+    }
+  }
+}
+
+/* Secondary: outlined Porcelain glass with Bordeaux text (brand v2: secondary = outline). */
+@utility btn-light {
+  --container: rgb(var(--marz-porcelain) / 0.9);
+  --text: rgb(var(--marz-bordeaux));
+  outline: 1px solid rgb(var(--marz-bordeaux) / 0.35);
+  outline-offset: -1px;
+  @media (hover: hover) {
+    &:hover {
+      --container: rgb(var(--marz-blush) / 0.9);
+      --glass-glow: 0 10px 24px -10px rgb(var(--marz-bordeaux) / 0.45);
+      outline-color: rgb(var(--marz-bordeaux));
+    }
+  }
+}
+
+/* Clear glass (formerly an outlined pill). */
+@utility btn-outline {
+  @apply glass;
+}
+
+/* Round glass icon button. */
+@utility btn-icon {
+  @apply glass;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--btn-height);
+  height: var(--btn-height);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  & svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* Frosted glass for buttons over photos; burgundy glass inside .dark-theme. */
+@utility btn-translucent-dark {
+  --container: rgb(var(--marz-porcelain) / 0.55);
+  --text: rgb(var(--marz-oxblood-ink));
+  -webkit-backdrop-filter: blur(11.5px) saturate(1.08);
+  backdrop-filter: blur(11.5px) saturate(1.08);
+  .dark-theme & {
+    --container: rgb(var(--marz-bordeaux) / 0.75);
+    --text: rgb(var(--marz-blush));
+    --glass-edge: #ffffff4d;
+    --glass-edge-low: #ffffff1f;
+    --glass-shoulder: #00000066;
+    --glass-floor: #ffffff1c;
+  }
+}
+
+/* Inline text link with a trailing chevron (ref: css/buttons.js buttonInline + green). */
+@utility btn-inline {
+  display: inline;
+  padding-block: 0.5rem;
+  color: var(--text, rgb(var(--accent)));
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-decoration: none;
+  transition: color 0.3s;
+  & svg {
+    display: inline;
+    width: 14px;
+    height: 14px;
+    margin-bottom: -1px;
+    margin-inline: 0.5rem;
+  }
+  @media (hover: hover) {
+    &:hover {
+      --text: rgb(var(--dark-grey));
+    }
+  }
+  .dark-theme & {
+    --text: inherit;
+    @media (hover: hover) {
+      &:hover {
+        --text: rgb(var(--grey));
+      }
+    }
+  }
+}
+
+/* Dark brand areas (burgundy or night): rose text, like the moodboard. */
+.dark-theme {
+  color: rgb(var(--on-accent));
+}
+
+.light-theme {
+  color: rgb(var(--light-black));
+}
+
+/*
+ * Product photos are shot on white. On a light grey surface, multiply blends the
+ * white backdrop into the surface so the watch sits directly on the page.
+ */
+.product-photo {
+  mix-blend-mode: multiply;
+}
+
+/* ---------------------------------------------------------------------------
+ * Accessibility preferences toggled from the footer
+ * ------------------------------------------------------------------------ */
+
+html.prefers-reduced-motion *,
+html.prefers-reduced-motion *::before,
+html.prefers-reduced-motion *::after {
+  scroll-behavior: auto !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+html.prefers-contrast .btn-filled {
+  border: 2px solid rgb(var(--light-black));
+}
+
+/*
+ * Hero cards installation: each card rises from below the fold, 160ms after the previous one,
+ * and fades out in place when the hero scrolls back.
+ */
+.hero-roller-card {
+  transform: translate3d(0, calc(90vh + 1px), 0);
+}
+
+.hero-roller.show .hero-roller-card {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 900ms calc(160ms * var(--index)) ease,
+    opacity 700ms calc(160ms * var(--index)) ease;
+}
+
+.hero-roller.is-pristine .hero-roller-card {
+  opacity: 0;
+  transform: translate3d(0, calc(90vh + 1px), 0);
+  transition: none;
+}
+
+.hero-roller.is-hidden .hero-roller-card {
+  opacity: 0;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 700ms ease;
+}
+
+html.prefers-reduced-motion .hero-roller-card {
+  transition: unset !important;
+}
+
+/*
+ * Roller cards installation (ref: roller/cards/styles.js installation): each card slides in from 10rem
+ * to the right, 160ms after the previous one, once the roller reaches the viewport.
+ */
+.roller-card {
+  opacity: 0;
+  transform: translateX(calc(10rem * var(--dir, 1)));
+  transition:
+    transform 360ms calc(160ms * var(--index)),
+    opacity 360ms calc(160ms * var(--index));
+}
+
+[dir="rtl"] .roller-card {
+  --dir: -1;
+}
+
+.roller-show .roller-card {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+html.prefers-reduced-motion .roller-card {
+  transition: unset;
+}
+
+/* Scroll invitation arrow: slides down and fades, on a loop. */
+@keyframes scroll-invit {
+  0% {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+.scroll-invit {
+  animation: scroll-invit 1.5s infinite;
+}
+
+/*
+ * Footer categories: newspaper columns on a baseline grid,
+ * 2 columns on phones, 3 from 768px with fixed column breaks.
+ */
+.footer-categories {
+  --baseline-font-size: clamp(0.875rem, 0.8125rem + 0.1563vw, 1rem);
+  --baseline: calc(1.79 * var(--baseline-font-size));
+  column-count: 2;
+  column-gap: var(--grid-gap);
+  grid-column: main;
+
+  @media (min-width: 48rem) {
+    column-count: 3;
+  }
+
+  @media (min-width: 80rem) {
+    grid-column: col 3 / span 9;
+  }
+
+  > li {
+    break-inside: avoid;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    line-height: var(--baseline);
+    margin-block-end: var(--baseline);
+    padding-inline-end: var(--grid-gap);
+
+    @media (min-width: 48rem) {
+      &:nth-of-type(2),
+      &:nth-of-type(4) {
+        break-before: column;
+      }
+    }
+
+    @media (min-width: 64.0625rem) {
+      width: calc(100% - var(--grid-col-unit));
+    }
+  }
+
+  li li {
+    font-size: var(--baseline-font-size);
+    font-weight: 400;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Form fields (brand v2): Porcelain with a Dusk Mauve border; Bordeaux on hover; on focus a Bordeaux
+ * border with a soft Rose Gold ring; a red border once a required field is left invalid.
+ * ------------------------------------------------------------------------ */
+
+@layer components {
+  .field {
+    width: 100%;
+    min-height: 3rem;
+    padding-inline: 1rem;
+    border: 1px solid rgb(var(--marz-dusk-mauve) / 0.7);
+    border-radius: 0.5rem;
+    background: rgb(var(--marz-porcelain));
+    color: rgb(var(--marz-oxblood-ink));
+    outline: none;
+    transition:
+      border-color 0.3s,
+      box-shadow 0.3s,
+      background 0.3s;
+    &::placeholder {
+      color: rgb(var(--marz-plum-grey) / 0.6);
+    }
+    &:hover {
+      border-color: rgb(var(--marz-bordeaux) / 0.6);
+    }
+    &:focus {
+      border-color: rgb(var(--marz-bordeaux));
+      box-shadow: 0 0 0 3px rgb(var(--marz-rose-gold) / 0.4);
+    }
+    &:user-invalid {
+      border-color: #a3242f;
+      box-shadow: 0 0 0 3px rgb(163 36 47 / 0.15);
+    }
+  }
+}
