@@ -18,7 +18,7 @@ function filterFromHash(): Filter {
 }
 
 /**
- * Every watch in one even grid (2 columns on phones, 3 from 768px, 4 from 1025px: the 16 models make a
+ * Every watch in one even grid (1 column on very small phones, 2 from 384px, 3 from 768px, 4 from 1025px: the 16 models make a
  * full 4 × 4), with line tabs above it. `#line-<id>` links select that line.
  */
 export function CollectionGrid() {
@@ -66,7 +66,7 @@ export function CollectionGrid() {
         <p className="legend100 text-dark-grey">{line ? line.tagline : "Every Marz model, in every line"}</p>
       </div>
 
-      <ul className="grid grid-cols-1 gap-x-3 gap-y-5 xs:grid-cols-2 m:gap-x-4 m:gap-y-6 l:grid-cols-4 l:gap-x-5 l:gap-y-7">
+      <ul className="grid grid-cols-1 gap-x-3 gap-y-5 xs:grid-cols-2 m:grid-cols-3 m:gap-x-4 m:gap-y-6 l:grid-cols-4 l:gap-x-5 l:gap-y-7">
         {watches.map((watch, i) => (
           <li key={watch.slug} id={`watch-${watch.slug}`} className="scroll-mt-28">
             <WatchCard watch={watch} priority={i < 4} />
