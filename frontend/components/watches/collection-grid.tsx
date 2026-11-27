@@ -45,7 +45,7 @@ export function CollectionGrid() {
       {WATCH_LINES.map((l) => l.id !== filter && <span key={l.id} id={`line-${l.id}`} aria-hidden className="block scroll-mt-28" />)}
 
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-grey/50 pb-4">
-        <div role="tablist" aria-label="Filter by line" className="flex flex-wrap gap-2">
+        <div role="tablist" aria-label="Filter by line" className="-mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] m:mx-0 m:w-auto m:flex-wrap m:overflow-visible m:px-0 [&::-webkit-scrollbar]:hidden">
           {TABS.map((tab) => (
             <button
               key={tab.id}
@@ -54,7 +54,7 @@ export function CollectionGrid() {
               aria-selected={filter === tab.id}
               onClick={() => select(tab.id)}
               className={cn(
-                "btn btn-filled text-[0.75rem] [--btn-height:2.5rem] [--padding:1.25rem]",
+                "btn btn-filled shrink-0 text-[0.75rem] [--btn-height:2.5rem] [--padding:1.1rem] m:[--padding:1.25rem]",
                 filter === tab.id ? "btn-dark" : "btn-light",
               )}
             >
@@ -63,7 +63,7 @@ export function CollectionGrid() {
             </button>
           ))}
         </div>
-        <p className="legend100 text-dark-grey">{line ? line.tagline : "Every Marz model, in every line"}</p>
+        <p className="legend100 text-dark-grey max-m:hidden">{line ? line.tagline : "Every Marz model, in every line"}</p>
       </div>
 
       <ul className="grid grid-cols-1 gap-x-3 gap-y-5 xs:grid-cols-2 m:grid-cols-3 m:gap-x-4 m:gap-y-6 l:grid-cols-4 l:gap-x-5 l:gap-y-7">

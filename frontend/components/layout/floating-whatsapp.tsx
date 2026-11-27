@@ -44,7 +44,7 @@ export function FloatingWhatsApp() {
       >
         {GREETING}
       </span>
-      <span className="grid size-14 place-items-center rounded-full bg-ink text-rose-gold shadow-[0_12px_30px_-8px_rgb(26_10_14/0.55),inset_0_1px_0_rgb(255_255_255/0.12)] ring-1 ring-rose-gold/40 transition-transform duration-300 group-hover:scale-105 group-active:scale-95 [&_svg]:size-7">
+      <span className="grid size-12 place-items-center rounded-full bg-ink text-rose-gold shadow-[0_12px_30px_-8px_rgb(26_10_14/0.55),inset_0_1px_0_rgb(255_255_255/0.12)] ring-1 ring-rose-gold/40 transition-transform duration-300 group-hover:scale-105 group-active:scale-95 [&_svg]:size-6 m:size-14 m:[&_svg]:size-7">
         <Icon type="whatsapp" />
       </span>
     </a>

@@ -59,8 +59,8 @@ const CATEGORIES: FooterCategory[] = [
 
 function CategoryHeading({ category, id }: { category: { label: string; href?: string; primary?: boolean; icon?: BrandIconName }; id: string }) {
   const className = cn(
-    "flex items-center gap-2 font-bold text-accent [&_svg]:size-[1.15em]",
-    category.primary ? "text-[clamp(1.125rem,0.875rem+0.625vw,1.625rem)]" : "text-[length:var(--baseline-font-size)]",
+    "flex items-start gap-2 font-bold text-accent [&_svg]:mt-[0.12em] [&_svg]:size-[1.15em]",
+    category.primary ? "text-[clamp(1rem,0.875rem+0.625vw,1.625rem)]" : "text-[length:var(--baseline-font-size)]",
   )
   return category.href ? (
     <Link id={id} href={category.href} className={cn(className, "decoration-rose-gold decoration-1 underline-offset-4 transition-colors duration-300 hover:text-accent hover:underline")}>

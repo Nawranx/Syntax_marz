@@ -38,6 +38,8 @@ export function ScrollZoomReveal({ video, images, alt, leftText, rightText }: Pr
   const width = useTransform(scrollYProgress, [0, 1], ["15vw", "100vw"])
   const height = useTransform(scrollYProgress, [0, 1], ["5vh", "100vh"])
   const borderRadius = useSpring(useTransform(scrollYProgress, [0, 1], [50, 0]), { stiffness: 90, damping: 25, mass: 0.6 })
+  // The words beside the video fade out as it grows and pushes them off the screen, so no half-cut word stays.
+  const sideOpacity = useTransform(scrollYProgress, [0.15, 0.4], [1, 0])
 
   if (reducedMotion) {
     return (
@@ -50,17 +52,17 @@ export function ScrollZoomReveal({ video, images, alt, leftText, rightText }: Pr
   return (
     <section ref={ref} aria-label={alt} className="relative h-[400vh] bg-white">
       <div className="sticky top-0 flex h-[100vh] items-center justify-center gap-2.5 overflow-hidden px-5 m:gap-4 xxl:gap-5">
-        <span className="w-[100px] shrink-0 text-end font-[family-name:var(--font-display)] text-[22px] font-medium whitespace-nowrap text-light-black m:w-[160px] m:text-[40px] xxl:w-[250px] xxl:text-[55px]">
+        <motion.span style={{ opacity: sideOpacity }} className="w-[100px] shrink-0 text-end font-[family-name:var(--font-display)] text-[22px] font-medium whitespace-nowrap text-light-black m:w-[160px] m:text-[40px] xxl:w-[250px] xxl:text-[55px]">
           {leftText}
-        </span>
+        </motion.span>
         <motion.div style={{ width, height, borderRadius }} className="relative shrink-0 overflow-hidden bg-ink">
           <div className="absolute top-1/2 left-1/2 h-[100vh] w-[100vw] -translate-x-1/2 -translate-y-1/2">
             <Media video={video} images={images} alt={alt} />
           </div>
         </motion.div>
-        <span className="w-[100px] shrink-0 text-start font-[family-name:var(--font-display)] text-[22px] font-medium whitespace-nowrap text-light-black m:w-[160px] m:text-[40px] xxl:w-[250px] xxl:text-[55px]">
+        <motion.span style={{ opacity: sideOpacity }} className="w-[100px] shrink-0 text-start font-[family-name:var(--font-display)] text-[22px] font-medium whitespace-nowrap text-light-black m:w-[160px] m:text-[40px] xxl:w-[250px] xxl:text-[55px]">
           {rightText}
-        </span>
+        </motion.span>
       </div>
     </section>
   )

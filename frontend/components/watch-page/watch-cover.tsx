@@ -63,7 +63,7 @@ export function WatchCover({ watch }: { watch: Watch }) {
         <motion.hgroup
           className={cn(
             "sticky top-[var(--top-ofs)] z-[1] col-[main] row-start-1 grid h-fit pt-[var(--top-ofs)] text-center text-light-black",
-            "[--top-ofs:5vh] m:col-[col_2/span_10] m:[--top-ofs:10vh] l:col-[col_3/span_8]",
+            "[--top-ofs:max(5vh,4.25rem)] m:col-[col_2/span_10] m:[--top-ofs:10vh] l:col-[col_3/span_8]",
             "[&>*]:[text-shadow:0_0_12px_rgba(0,0,0,0.05)]",
           )}
           style={reducedMotion ? undefined : { opacity: titleOpacity, visibility: titleVisibility }}
