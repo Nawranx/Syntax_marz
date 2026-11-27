@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useSyncExternalStore } from "react"
+import Link from "next/link"
 import { AnimatePresence, motion } from "framer-motion"
 import { Icon } from "@/components/icons/icon"
 import { menuSections, menuShortcuts } from "@/lib/navigation"
@@ -30,10 +31,24 @@ export function useIsDesktop() {
   )
 }
 
-function Wordmark() {
+/** MARZ logo at the top of the menu: goes to the home page and closes the menu. */
+function HomeLogo({ onNavigate }: { onNavigate: () => void }) {
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={BRAND.logos.onLight.src} alt="" aria-hidden="true" width={BRAND.logos.onLight.width} height={BRAND.logos.onLight.height} className="h-[60px] w-auto self-center m:h-[70px]" />
+    <Link
+      href="/"
+      aria-label="Marz - Go to home page"
+      onClick={onNavigate}
+      className="inline-block transition-[transform,filter] duration-300 hover:scale-[1.03] hover:brightness-125"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={BRAND.logos.horizontalOnLight.src}
+        alt=""
+        width={BRAND.logos.horizontalOnLight.width}
+        height={BRAND.logos.horizontalOnLight.height}
+        className="h-8 w-auto m:h-9"
+      />
+    </Link>
   )
 }
 
@@ -132,7 +147,7 @@ export function MenuPanes() {
             aria-label="Main navigation"
             className={cn(
               "absolute inset-y-0 start-0 grid w-screen overflow-hidden bg-white",
-              "grid-rows-[1fr_var(--nav-main-bar-height)] m:z-10 m:w-[var(--primary-width)] m:grid-rows-[1fr_clamp(5rem,15vh,10rem)]",
+              "grid-rows-[1fr] m:z-10 m:w-[var(--primary-width)]",
             )}
             initial={desktop ? { x: "-100%" } : { y: "-100%" }}
             animate={desktop ? { x: 0, y: 0 } : { y: 0, x: !desktop && nav.section !== null ? "-100%" : 0 }}
@@ -148,6 +163,9 @@ export function MenuPanes() {
                   "[@media(max-height:680px)_and_(min-width:48rem)]:mt-[min(5vh,4rem)]",
                 )}
               >
+                <li className="mb-8 block m:mb-10">
+                  <HomeLogo onNavigate={nav.close} />
+                </li>
                 <li className="mb-6 block w-full m:hidden">
                   <p className="mb-3 text-[1.125rem] font-bold text-accent">{featured.label}</p>
                   <Bento items={featured.items} onNavigate={nav.close} />
@@ -209,10 +227,6 @@ export function MenuPanes() {
                   </button>
                 </li>
               </ul>
-            </div>
-            <div className="relative col-start-1 row-start-2 flex justify-center overflow-hidden bg-white">
-              <div className="pointer-events-none absolute inset-x-0 bottom-full h-[calc(var(--nav-main-bar-height)+1rem)] bg-gradient-to-t from-white to-transparent m:hidden" />
-              <Wordmark />
             </div>
           </motion.nav>
 
