@@ -9,7 +9,7 @@ const FRAME_SECONDS = 4.5
 
 export type RevealVideo = {
   src: string
-  type: "video/mp4" | "video/webm"
+  type: string
   /** Playback speed: below 1 for slow motion (real footage); 1 for films already made slow. */
   rate: number
 }

@@ -1,17 +1,19 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { WatchCollectionPage } from "@/components/pages/watch-collection-page"
-import { getWatch, WATCH_COLLECTIONS } from "@/lib/watches"
+import { getCatalog } from "@/lib/catalog"
+import { findWatch } from "@/lib/catalog-shared"
 
 type Props = { params: Promise<{ slug: string }> }
 
-export function generateStaticParams() {
-  return WATCH_COLLECTIONS.map((w) => ({ slug: w.slug }))
+/** Products in the database are prerendered; ones added later render on their first visit. */
+export async function generateStaticParams() {
+  return (await getCatalog()).watches.map((w) => ({ slug: w.slug }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const watch = getWatch(slug)
+  const watch = findWatch(await getCatalog(), slug)
   if (!watch) return { title: "Watch" }
   return {
     title: watch.name,
@@ -22,7 +24,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function WatchCollectionRoute({ params }: Props) {
   const { slug } = await params
-  const watch = getWatch(slug)
+  const catalog = await getCatalog()
+  const watch = findWatch(catalog, slug)
   if (!watch) notFound()
-  return <WatchCollectionPage key={watch.slug} watch={watch} />
+  return <WatchCollectionPage key={watch.slug} watch={watch} catalog={catalog} />
 }

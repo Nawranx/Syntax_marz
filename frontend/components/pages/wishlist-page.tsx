@@ -1,13 +1,15 @@
 "use client"
 
-import { OrderButton } from "@/components/watches/order-button"
+import { AddToCart } from "@/components/cart/add-to-cart"
 import { EmptyState, SavedList } from "@/components/watches/saved-list"
 import { useFavourites } from "@/lib/favourites"
-import { getStyle } from "@/lib/watches"
+import { useCatalog } from "@/components/providers/catalog"
+import { findStyle } from "@/lib/catalog-shared"
 
 export function WishlistPage() {
   const { list, remove, clear } = useFavourites()
-  const empty = !list.some((id) => getStyle(id))
+  const catalog = useCatalog()
+  const empty = !list.some((id) => findStyle(catalog, id))
 
   return (
     <main id="main" className="full-grid px-[8vw] py-[clamp(3rem,8vw,5rem)]">
@@ -23,8 +25,8 @@ export function WishlistPage() {
               ids={list}
               onRemove={remove}
               action={(id) => {
-                const watch = getStyle(id)?.watch
-                return watch ? <OrderButton watch={watch} variant="secondary" className="min-h-10 px-5" /> : null
+                const watch = findStyle(catalog, id)?.watch
+                return watch ? <AddToCart watch={watch} colour={findStyle(catalog, id)?.style} variant="secondary" /> : null
               }}
             />
             <div className="mt-8">

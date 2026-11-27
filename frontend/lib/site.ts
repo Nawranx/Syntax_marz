@@ -1,5 +1,4 @@
 import { BRAND } from "@/brand/brand"
-import { WATCH_COLLECTIONS, watchPath } from "@/lib/watches"
 
 export const LOCALE = "en-sg"
 export const SITE_NAME = BRAND.name
@@ -9,6 +8,7 @@ export const SITE_DESCRIPTION = "Discover the Marz watch collection: Marz, Resid
 export const ROUTES = {
   collection: "/watches",
   wishlist: "/wishlist",
+  cart: "/cart",
   getInTouch: "/get-in-touch",
 } as const
 
@@ -17,9 +17,11 @@ export type ResolvedLink = {
   external: boolean
 }
 
-const WATCH_PATHS = new Set(WATCH_COLLECTIONS.map((w) => watchPath(w.slug)))
 
-const APP_PATHS = new Set<string>([...Object.values(ROUTES), ...WATCH_PATHS])
+const APP_PATHS = new Set<string>(Object.values(ROUTES))
+
+/** Any watch page, built-in or added in the admin. */
+const WATCH_PATH = /^\/watches\/[a-z0-9-]+$/
 
 /**
  * Resolve an href to a page of this app.
@@ -36,7 +38,7 @@ export function resolveHref(href?: string | null): ResolvedLink {
   const clean = path.split(/[?#]/)[0].replace(/\/$/, "") || "/"
 
   if (clean === "/") return { href: "/", external: false }
-  if (APP_PATHS.has(clean)) return { href: localPath(clean), external: false }
+  if (APP_PATHS.has(clean) || WATCH_PATH.test(clean)) return { href: localPath(clean), external: false }
   return { href: "#", external: false }
 }
 

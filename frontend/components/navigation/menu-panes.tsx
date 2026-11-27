@@ -4,7 +4,8 @@ import { useEffect, useRef, useSyncExternalStore } from "react"
 import Link from "next/link"
 import { AnimatePresence, motion } from "framer-motion"
 import { Icon } from "@/components/icons/icon"
-import { menuSections, menuShortcuts } from "@/lib/navigation"
+import { menuSections as buildMenuSections, menuShortcuts } from "@/lib/navigation"
+import { useCatalog } from "@/components/providers/catalog"
 import { resolveHref } from "@/lib/site"
 import { cn } from "@/lib/utils"
 import { Bento } from "./bento"
@@ -51,6 +52,7 @@ function HomeLogo({ onNavigate }: { onNavigate: () => void }) {
 
 function SectionPane({ index, desktop }: { index: number; desktop: boolean }) {
   const nav = useNav()
+  const menuSections = buildMenuSections(useCatalog())
   const section = menuSections[index]
   const label = section.label
 
@@ -114,6 +116,7 @@ function SectionPane({ index, desktop }: { index: number; desktop: boolean }) {
 /** Main menu: primary list and section panes. */
 export function MenuPanes() {
   const nav = useNav()
+  const menuSections = buildMenuSections(useCatalog())
   const desktop = useIsDesktop()
   const open = nav.pane === "menu"
   const firstButton = useRef<HTMLButtonElement>(null)

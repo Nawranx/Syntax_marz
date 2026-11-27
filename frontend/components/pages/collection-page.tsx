@@ -1,8 +1,9 @@
 import { CollectionGrid } from "@/components/watches/collection-grid"
-import { WATCH_COLLECTIONS } from "@/lib/watches"
+import { getCatalog } from "@/lib/catalog"
 
 /** Every Marz model in one full-width grid, with tabs for the Marz, Resident and KD-Dadz lines. */
-export function CollectionPage() {
+export async function CollectionPage() {
+  const catalog = await getCatalog()
   return (
     <main id="main" className="full-grid bg-white py-[clamp(3rem,8vw,5rem)]">
       <div className="col-[main]">
@@ -10,7 +11,7 @@ export function CollectionPage() {
           <p className="surtitle70 mb-3 text-kicker uppercase">Marz watches</p>
           <h1 className="headline70 mb-4">The Marz collection</h1>
           <p className="body40 mx-auto max-w-xl text-dark-grey m:text-lg">
-            {WATCH_COLLECTIONS.length} models across the Marz, Resident and KD-Dadz lines. Swipe through the
+            {catalog.watches.length} models across {catalog.collections.length} collections. Swipe through the
             photos, save your favourites, and order on WhatsApp in one tap.
           </p>
         </hgroup>

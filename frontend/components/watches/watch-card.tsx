@@ -4,12 +4,13 @@ import { localPath } from "@/lib/site"
 import { type Watch, watchPath } from "@/lib/watches"
 import { cn } from "@/lib/utils"
 import { FavouriteButton } from "./favourite-button"
-import { OrderButton } from "./order-button"
+import { AddToCart } from "@/components/cart/add-to-cart"
+import { formatPrice } from "@/lib/money"
 import { ProductCarousel } from "./product-carousel"
 
 /**
  * Product card: a boxed Porcelain card with the watch's photos in a small carousel, line, name, short
- * description, "Order Now" and favourites; fixed text heights so cards in a row line up. On hover the card
+ * description, price, "Add to Cart" and favourites; fixed text heights so cards in a row line up. On hover the card
  * lifts with a Rose Gold light following the pointer (SpotlightCard).
  */
 export function WatchCard({ watch, className, priority }: { watch: Watch; className?: string; priority?: boolean }) {
@@ -27,13 +28,10 @@ export function WatchCard({ watch, className, priority }: { watch: Watch; classN
               {watch.name}
             </span>
             <span className="legend100 mt-1 line-clamp-2 block min-h-[2.75em] text-dark-grey">{watch.tagline}</span>
+            <span className="mt-2 block text-base font-bold text-light-black">{watch.price ? formatPrice(watch.price) : "Price on request"}</span>
           </Link>
           <div className="relative z-20 mt-3 flex items-center gap-2">
-            <OrderButton
-              watch={watch}
-              variant="secondary"
-              className="min-w-0 flex-1 text-[0.6875rem] tracking-[0.06em] [--gap:0.375rem] [--padding:0.75rem] [&_svg]:size-3.5 [&_svg]:shrink-0"
-            />
+            <AddToCart watch={watch} variant="secondary" className="min-w-0 flex-1 [&_.btn]:text-[0.6875rem] [&_.btn]:tracking-[0.06em] [&_.btn]:[--gap:0.375rem] [&_.btn]:[--padding:0.75rem] [&_svg]:size-3.5" />
             <FavouriteButton watch={watch} />
           </div>
         </div>

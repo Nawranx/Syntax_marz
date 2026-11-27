@@ -770,3 +770,16 @@ html.prefers-reduced-motion .roller-card {
     }
   }
 }
+
+/* Cart badge: a small pop each time the count changes. */
+@keyframes cart-pop {
+  0% {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}

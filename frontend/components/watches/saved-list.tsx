@@ -3,7 +3,9 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
 import { localPath, ROUTES } from "@/lib/site"
-import { getStyle, watchPath } from "@/lib/watches"
+import { useCatalog } from "@/components/providers/catalog"
+import { findStyle } from "@/lib/catalog-shared"
+import { watchPath } from "@/lib/watches"
 
 type Props = {
   /** Style ids (`slug:style`). Unknown ids are skipped. */
@@ -15,7 +17,8 @@ type Props = {
 
 /** Rows of saved watches, for the wishlist. */
 export function SavedList({ ids, onRemove, action }: Props) {
-  const items = ids.map(getStyle).filter((item) => item !== null)
+  const catalog = useCatalog()
+  const items = ids.map((id) => findStyle(catalog, id)).filter((item) => item !== null)
   return (
     <ul className="divide-y divide-grey border-y border-grey">
       {items.map(({ id, watch, style, image }) => (

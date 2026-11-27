@@ -4,24 +4,37 @@
   "private": true,
   "scripts": {
     "dev": "bun scripts/network-url.mjs && next dev -H 0.0.0.0",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "start": "bun scripts/network-url.mjs && next start -H 0.0.0.0",
     "lint": "eslint --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
-    "import:collection": "bun scripts/import-collection.mjs"
+    "import:collection": "bun scripts/import-collection.mjs",
+    "postinstall": "prisma generate",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "db:studio": "prisma studio",
+    "db:check": "bun scripts/check-services.ts",
+    "admin:reset": "bun scripts/reset-admin.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
     "@gsap/react": "^2.1.2",
+    "@neondatabase/serverless": "^1.2.2",
+    "@prisma/adapter-neon": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "@tabler/icons-react": "^3.53.0",
     "class-variance-authority": "^0.7.1",
+    "cloudinary": "^2.11.0",
     "clsx": "^2.1.1",
     "framer-motion": "^13.3.0",
     "gsap": "^3.15.0",
     "lucide-react": "^1.46.0",
     "motion": "^14.14.0",
     "next": "16.3.5",
+    "nodemailer": "^10.6.1",
     "qrcode": "^1.5.4",
     "react": "19.2.8",
     "react-dom": "19.2.8",
@@ -34,11 +47,13 @@
     "@playwright/test": "^1.63.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
+    "@types/nodemailer": "^8.0.2",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.3.5",
+    "prisma": "7.10.1",
     "tailwindcss": "^4",
     "typescript": "^5"
   },
@@ -48,6 +63,8 @@
     "unrs-resolver"
   ],
   "trustedDependencies": [
+    "@prisma/engines",
+    "prisma",
     "sharp",
     "unrs-resolver"
   ]

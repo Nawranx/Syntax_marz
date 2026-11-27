@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 import { AnimatePresence, motion } from "framer-motion"
 import { Icon } from "@/components/icons/icon"
 import { searchShortcuts, searchWatches } from "@/lib/navigation"
+import { useCatalog } from "@/components/providers/catalog"
 import { localPath, resolveHref } from "@/lib/site"
 import { watchPath } from "@/lib/watches"
 import { useNav } from "./nav-context"
@@ -23,13 +24,14 @@ function readHistory(): string[] {
 
 /** Search pane dropping from the top bar. */
 export function SearchPane() {
+  const catalog = useCatalog()
   const nav = useNav()
   const router = useRouter()
   const open = nav.pane === "search"
   const input = useRef<HTMLInputElement>(null)
   const [value, setValue] = useState("")
   const [history, setHistory] = useState<string[]>([])
-  const results = searchWatches(value)
+  const results = searchWatches(catalog, value)
 
   useEffect(() => {
     if (!open) return
@@ -48,7 +50,7 @@ export function SearchPane() {
       localStorage.setItem(HISTORY_KEY, JSON.stringify(next))
     } catch {}
     setHistory(next)
-    const [first] = searchWatches(q)
+    const [first] = searchWatches(catalog, q)
     nav.close()
     if (first) router.push(localPath(watchPath(first.slug)))
   }
@@ -170,7 +172,7 @@ export function SearchPane() {
                 )}
                 <p className="body40 pb-4 font-bold text-accent">Shortcuts</p>
                 <ul className="flex flex-col">
-                  {searchShortcuts.map((shortcut) => {
+                  {searchShortcuts(catalog).map((shortcut) => {
                     const target = resolveHref(shortcut.href)
                     return (
                       <li key={shortcut.href}>

@@ -2,7 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
-import { sectionForPath } from "@/lib/navigation"
+import { menuSections, sectionForPath } from "@/lib/navigation"
+import { useCatalog } from "@/components/providers/catalog"
 
 export type Pane = "menu" | "search" | "sub" | null
 
@@ -34,16 +35,17 @@ export function NavProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const [previousPathname, setPreviousPathname] = useState(pathname)
   const lastFocus = useRef<HTMLElement | null>(null)
+  const catalog = useCatalog()
 
   const open = useCallback(
     (next: Exclude<Pane, null>, nextSection: number | null = null) => {
       lastFocus.current = document.activeElement as HTMLElement | null
       setPane(next)
       // From 768px the menu opens with the section matching the current page.
-      const matching = sectionForPath(pathname)
+      const matching = sectionForPath(menuSections(catalog), pathname)
       setSection(next === "menu" ? (nextSection ?? (matchMedia(DESKTOP).matches ? Math.max(matching, 0) : null)) : null)
     },
-    [pathname],
+    [pathname, catalog],
   )
 
   const close = useCallback(() => {

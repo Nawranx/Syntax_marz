@@ -4,6 +4,7 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { motion } from "framer-motion"
 import { BrandIcon } from "@/components/icons/brand-icon"
+import { useCart } from "@/lib/cart"
 import { useFavourites } from "@/lib/favourites"
 import { localPath, ROUTES } from "@/lib/site"
 import { cn } from "@/lib/utils"
@@ -69,6 +70,7 @@ function HomeLogoLink({ className }: { className?: string }) {
 export function MainBar() {
   const nav = useNav()
   const { list } = useFavourites()
+  const { count: cartCount } = useCart()
   const anyOpen = nav.pane !== null && nav.pane !== "sub"
   const menuOpen = nav.pane === "menu"
 
@@ -130,6 +132,23 @@ export function MainBar() {
               {list.length > 0 && (
                 <span className="absolute end-0 top-[0.35rem] min-w-3.5 rounded-full bg-rose-gold px-1 text-center text-[0.625rem] leading-[0.875rem] font-bold text-ink">
                   {list.length}
+                </span>
+              )}
+            </Link>
+            <Link
+              href={localPath(ROUTES.cart)}
+              aria-label={cartCount ? `Your cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}` : "Your cart"}
+              className={cn(toolClass, "m:pe-1")}
+              tabIndex={anyOpen ? -1 : undefined}
+            >
+              <BrandIcon type="bag" className={cn(cartCount > 0 && "text-rose-gold")} />
+              <span className="visually-hidden">Cart</span>
+              {cartCount > 0 && (
+                <span
+                  key={cartCount}
+                  className="absolute end-0 top-[0.35rem] min-w-3.5 animate-[cart-pop_0.45s_ease-out] rounded-full bg-rose-gold px-1 text-center text-[0.625rem] leading-[0.875rem] font-bold text-ink"
+                >
+                  {cartCount > 99 ? "99+" : cartCount}
                 </span>
               )}
             </Link>

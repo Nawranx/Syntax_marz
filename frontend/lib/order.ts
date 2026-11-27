@@ -10,12 +10,12 @@ const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "")
  * its line, the chosen colour (1-based, when given) with its photo, and a link back to its page.
  * Without a number set, WhatsApp asks who to send it to.
  */
-export function whatsappOrderUrl(watch: Watch, colour?: number) {
+export function whatsappOrderUrl(watch: Watch, colour?: number, intent: "order" | "price" = "order") {
   const page = SITE_URL ? `${SITE_URL}${localPath(watchPath(watch.slug))}` : ""
   const name = colour ? watch.colours[colour - 1] : undefined
   const photo = colour && SITE_URL ? `${SITE_URL}${watch.images[colour - 1]}` : ""
   const text = [
-    `Hello Marz, I would like to order the ${watch.name} (${watch.kicker} line)${name ? `, colour: ${name}` : ""}.`,
+    `Hello Marz, ${intent === "price" ? "could you tell me the price of" : "I would like to order"} the ${watch.name} (${watch.kicker} line)${name ? `, colour: ${name}` : ""}${intent === "price" ? "?" : "."}`,
     photo && `Photo: ${photo}`,
     page,
   ]

@@ -1,12 +1,16 @@
 import collection from "@/lib/data/collection.json"
 import { COLOURS, STORIES, type WatchStory } from "@/lib/watch-stories"
 
-/** Marz collection: one entry per model, photos generated from `collection/` by `npm run import:collection`. */
+/**
+ * The 16 original Marz models (copy, colours and local photos). They seed the database (`bun run db:seed`,
+ * which uploads the photos to Cloudinary); the shop itself reads products from the database (lib/catalog.ts).
+ */
 
 /** Every product shows this many photos (one per colour): on its card, in its gallery and on its page. */
 export const PHOTOS_PER_WATCH = 6
 
-export type WatchLine = "marz" | "resident" | "kd-dadz"
+/** Collection id: the three built-in lines, or a collection created in the admin. */
+export type WatchLine = string
 
 export const WATCH_LINES: { id: WatchLine; label: string; tagline: string }[] = [
   { id: "marz", label: "Marz", tagline: "The signature line" },
@@ -27,6 +31,8 @@ type WatchCopy = {
 }
 
 export type Watch = WatchCopy & {
+  /** Database id (lib/catalog.ts); the built-in list below has none. */
+  id?: string
   slug: string
   /** Line label shown above the name. */
   kicker: string
@@ -38,6 +44,12 @@ export type Watch = WatchCopy & {
   colours: string[]
   /** Product page copy. */
   story: WatchStory
+  /** Shown in the home page and menu "Featured" (set in the admin). */
+  featured: boolean
+  /** Added in the admin (editable and deletable there); built-in models come from the photo manifest. */
+  custom?: boolean
+  /** Price in the shop currency, set in the admin. Without one the watch shows "Price on request". */
+  price?: number
 }
 
 /** Display copy per model, in menu order. Models in the manifest without copy still appear, with generic text. */
@@ -156,7 +168,7 @@ const COPY: Record<string, WatchCopy> = {
   },
 }
 
-const LINE_LABEL = Object.fromEntries(WATCH_LINES.map((line) => [line.id, line.label])) as Record<WatchLine, string>
+const LINE_LABEL: Record<string, string> = Object.fromEntries(WATCH_LINES.map((line) => [line.id, line.label]))
 
 /** Photo numbers (1-based) to show: the chosen ones first, then the others in order. */
 function pickPhotos(count: number, photos?: number[]) {
@@ -185,6 +197,9 @@ function lineFor(slug: string): WatchLine {
   return "marz"
 }
 
+/** Built-in models featured until the admin changes it. */
+export const DEFAULT_FEATURED = ["marz-onyx", "marz-jubilee", "resident-elite", "kd-dadz-prime"]
+
 const manifest = new Map(collection.map((model) => [model.slug, model]))
 const slugs = [...Object.keys(COPY), ...collection.map((model) => model.slug).filter((slug) => !(slug in COPY))]
 
@@ -201,7 +216,8 @@ export const WATCH_COLLECTIONS: Watch[] = slugs.flatMap((slug) => {
   const images = numbers.map((n) => model.images[n - 1])
   const colours = numbers.map((n) => COLOURS[slug]?.[n - 1] ?? `Colour ${n}`)
   const story = STORIES[slug] ?? defaultStory(copy.name, copy)
-  return [{ ...copy, slug, kicker: LINE_LABEL[copy.line], image: images[0], images, colours, story }]
+  const featured = DEFAULT_FEATURED.includes(slug)
+  return [{ ...copy, slug, kicker: LINE_LABEL[copy.line], image: images[0], images, colours, story, featured }]
 })
 
 const bySlug = new Map(WATCH_COLLECTIONS.map((w) => [w.slug, w]))

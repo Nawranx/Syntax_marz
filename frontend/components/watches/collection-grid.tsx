@@ -1,52 +1,48 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useCatalog } from "@/components/providers/catalog"
 import { WatchCard } from "@/components/watches/watch-card"
+import { watchesIn } from "@/lib/catalog-shared"
 import { cn } from "@/lib/utils"
-import { type Watch, WATCH_COLLECTIONS, WATCH_LINES, type WatchLine } from "@/lib/watches"
-
-type Filter = "all" | WatchLine
-
-const TABS: { id: Filter; label: string }[] = [{ id: "all", label: "All" }, ...WATCH_LINES.map((l) => ({ id: l.id, label: l.label }))]
-
-const count = (filter: Filter) => (filter === "all" ? WATCH_COLLECTIONS.length : WATCH_COLLECTIONS.filter((w) => w.line === filter).length)
-
-/** Line from a `#line-<id>` link (footer, menu), so those links open the grid on that line. */
-function filterFromHash(): Filter {
-  const id = window.location.hash.replace(/^#line-/, "")
-  return WATCH_LINES.some((l) => l.id === id) ? (id as WatchLine) : "all"
-}
 
 /**
  * Every watch in one even grid (1 column on very small phones, 2 from 384px, 3 from 768px, 4 from 1025px: the 16 models make a
- * full 4 × 4), with line tabs above it. `#line-<id>` links select that line.
+ * full 4 × 4), with collection tabs above it (built-in lines and collections added in the admin). `#line-<id>`
+ * links select that collection.
  */
 export function CollectionGrid() {
-  const [filter, setFilter] = useState<Filter>("all")
+  const catalog = useCatalog()
+  const [filter, setFilter] = useState("all")
+  const collections = catalog.collections.filter((c) => watchesIn(catalog, c.id).length > 0)
 
   useEffect(() => {
-    const sync = () => setFilter(filterFromHash())
+    const sync = () => {
+      const id = window.location.hash.replace(/^#line-/, "")
+      setFilter(catalog.collections.some((c) => c.id === id) ? id : "all")
+    }
     sync()
     window.addEventListener("hashchange", sync)
     return () => window.removeEventListener("hashchange", sync)
-  }, [])
+  }, [catalog.collections])
 
-  const select = (next: Filter) => {
+  const select = (next: string) => {
     setFilter(next)
     history.replaceState(null, "", next === "all" ? window.location.pathname : `#line-${next}`)
   }
 
-  const watches: Watch[] = filter === "all" ? WATCH_COLLECTIONS : WATCH_COLLECTIONS.filter((w) => w.line === filter)
-  const line = WATCH_LINES.find((l) => l.id === filter)
+  const tabs = [{ id: "all", label: "All", count: catalog.watches.length }, ...collections.map((c) => ({ id: c.id, label: c.label, count: watchesIn(catalog, c.id).length }))]
+  const watches = filter === "all" ? catalog.watches : watchesIn(catalog, filter)
+  const line = catalog.collections.find((c) => c.id === filter)
 
   return (
     <div id={line ? `line-${line.id}` : "collection"} className="scroll-mt-28">
-      {/* Anchors for links to a line: they all land on the grid. */}
-      {WATCH_LINES.map((l) => l.id !== filter && <span key={l.id} id={`line-${l.id}`} aria-hidden className="block scroll-mt-28" />)}
+      {/* Anchors for links to a collection: they all land on the grid. */}
+      {collections.map((c) => c.id !== filter && <span key={c.id} id={`line-${c.id}`} aria-hidden className="block scroll-mt-28" />)}
 
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-grey/50 pb-4">
-        <div role="tablist" aria-label="Filter by line" className="-mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] m:mx-0 m:w-auto m:flex-wrap m:overflow-visible m:px-0 [&::-webkit-scrollbar]:hidden">
-          {TABS.map((tab) => (
+        <div role="tablist" aria-label="Filter by collection" className="-mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] m:mx-0 m:w-auto m:flex-wrap m:overflow-visible m:px-0 [&::-webkit-scrollbar]:hidden">
+          {tabs.map((tab) => (
             <button
               key={tab.id}
               type="button"
@@ -59,7 +55,7 @@ export function CollectionGrid() {
               )}
             >
               {tab.label}
-              <span className="ms-1 opacity-70">{count(tab.id)}</span>
+              <span className="ms-1 opacity-70">{tab.count}</span>
             </button>
           ))}
         </div>

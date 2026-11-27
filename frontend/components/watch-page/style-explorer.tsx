@@ -6,7 +6,8 @@ import { AnimatePresence, motion } from "framer-motion"
 import { Icon } from "@/components/icons/icon"
 import { SlideUp } from "@/components/motion/slide-up"
 import { FavouriteButton } from "@/components/watches/favourite-button"
-import { OrderButton } from "@/components/watches/order-button"
+import { AddToCart } from "@/components/cart/add-to-cart"
+import { formatPrice } from "@/lib/money"
 import { localPath, ROUTES } from "@/lib/site"
 import { cn } from "@/lib/utils"
 import { type Watch, watchPath } from "@/lib/watches"
@@ -60,6 +61,7 @@ export function StyleExplorer({ watch, prev, next }: { watch: Watch; prev?: Neig
           <FavouriteButton watch={watch} variant="link" className="mb-4" />
           <h2 className="headline50 mb-2 text-light-black">{watch.name}</h2>
           <p className="body40 mb-4 font-light text-dark-grey m:text-lg">{watch.story.spec}</p>
+          <p className="mb-3 font-[family-name:var(--font-display)] text-3xl text-bordeaux">{watch.price ? formatPrice(watch.price) : "Price on request"}</p>
           <p className="legend100 mb-6 text-light-black" aria-live="polite">
             <span className="font-bold">{watch.colours[style - 1]}</span>
             <span className="text-dark-grey">
@@ -68,7 +70,7 @@ export function StyleExplorer({ watch, prev, next }: { watch: Watch; prev?: Neig
             </span>
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            <OrderButton watch={watch} colour={style} />
+            <AddToCart watch={watch} colour={style} withQuantity className="w-full s:w-auto" />
             <Link href={localPath(ROUTES.collection)} className="btn btn-filled btn-light text-sm [--padding:1.25rem]">
               View all watches
             </Link>

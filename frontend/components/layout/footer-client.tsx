@@ -8,7 +8,8 @@ import { usePreferences } from "@/components/providers/preferences"
 import { Modal } from "@/components/ui/modal"
 import { localPath, ROUTES } from "@/lib/site"
 import { cn } from "@/lib/utils"
-import { getWatch } from "@/lib/watches"
+import { useCatalog } from "@/components/providers/catalog"
+import { type Catalog, findWatch } from "@/lib/catalog-shared"
 
 /** Link inside a footer category; marks itself when it points at the current page. */
 export function FooterLink({ href, children }: { href: string; children: ReactNode }) {
@@ -26,18 +27,19 @@ export function FooterLink({ href, children }: { href: string; children: ReactNo
 }
 
 const PAGE_NAMES: Record<string, string> = {
+  [ROUTES.cart]: "Your cart",
   [ROUTES.wishlist]: "Your wishlist",
   [ROUTES.getInTouch]: "Get in touch",
 }
 
-function crumbsFor(pathname: string) {
+function crumbsFor(catalog: Catalog, pathname: string) {
   const path = pathname.replace(/^\/en-sg(?=\/|$)/, "") || "/"
   if (path === "/") return []
   const home = { label: "Home", href: "/" }
   if (path === ROUTES.collection) return [home, { label: "Watches", href: localPath(ROUTES.collection) }]
   const watch = path.match(/^\/watches\/([^/]+)/)?.[1]
   if (watch) {
-    const name = getWatch(watch)?.name ?? "Watch"
+    const name = findWatch(catalog, watch)?.name ?? "Watch"
     return [home, { label: "Watches", href: localPath(ROUTES.collection) }, { label: name, href: pathname }]
   }
   return PAGE_NAMES[path] ? [home, { label: PAGE_NAMES[path], href: pathname }] : []
@@ -54,7 +56,7 @@ const SHARE = [
 /** Breadcrumb of the current page and share buttons, under the footer logo. */
 export function FooterBreadcrumbShare() {
   const pathname = usePathname()
-  const crumbs = crumbsFor(pathname)
+  const crumbs = crumbsFor(useCatalog(), pathname)
   return (
     <div className="full-grid pb-8">
       <div className="col-[main] grid gap-6">

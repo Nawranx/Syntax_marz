@@ -3,7 +3,9 @@ import Link from "next/link"
 import { BrandIcon, type BrandIconName } from "@/components/icons/brand-icon"
 import { Icon } from "@/components/icons/icon"
 import { localPath, ROUTES, SITE_NAME } from "@/lib/site"
-import { WATCH_COLLECTIONS, WATCH_LINES, watchPath } from "@/lib/watches"
+import { getCatalog } from "@/lib/catalog"
+import type { Catalog } from "@/lib/catalog-shared"
+import { watchPath } from "@/lib/watches"
 import { cn } from "@/lib/utils"
 import { BRAND } from "@/brand/brand"
 import { FooterA11yLink, FooterBreadcrumbShare, FooterControlPanel, FooterLink } from "./footer-client"
@@ -27,27 +29,28 @@ type FooterCategory = {
 
 const COLLECTION = localPath(ROUTES.collection)
 
-const CATEGORIES: FooterCategory[] = [
+const categories = (catalog: Catalog): FooterCategory[] => [
   {
     label: "Marz watches",
     icon: "watches",
     href: COLLECTION,
     primary: true,
     links: [
-      ...WATCH_COLLECTIONS.map((watch) => ({ label: watch.name, href: localPath(watchPath(watch.slug)) })),
+      ...catalog.watches.map((watch) => ({ label: watch.name, href: localPath(watchPath(watch.slug)) })),
       { label: "The collection", href: COLLECTION, startsNewGroup: true },
     ],
   },
   {
     label: "Lines",
     icon: "newIn",
-    links: WATCH_LINES.map((line) => ({ label: line.label, href: `${COLLECTION}#line-${line.id}` })),
+    links: catalog.collections.map((line) => ({ label: line.label, href: `${COLLECTION}#line-${line.id}` })),
   },
   {
     label: "Your selection",
     icon: "gifting",
     links: [
       { label: "Your wishlist", href: localPath(ROUTES.wishlist) },
+      { label: "Your cart", href: localPath(ROUTES.cart) },
     ],
   },
   {
@@ -76,7 +79,8 @@ function CategoryHeading({ category, id }: { category: { label: string; href?: s
 }
 
 /** Footer: centred logo, link categories, control panel, legal line and the closing banner. */
-export function Footer() {
+export async function Footer() {
+  const CATEGORIES = categories(await getCatalog())
   return (
     <footer id="footer" className="w-full">
       <section className="flex justify-center pt-10 pb-[3.75rem] m:pb-10">

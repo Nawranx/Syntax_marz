@@ -3,15 +3,14 @@
 import { motion, transform, useScroll, useTransform } from "framer-motion"
 import { useNav } from "@/components/navigation/nav-context"
 import { usePreferences } from "@/components/providers/preferences"
-import { whatsappOrderUrl } from "@/lib/order"
+import { AddToCart } from "@/components/cart/add-to-cart"
 import { cn } from "@/lib/utils"
 import type { Watch } from "@/lib/watches"
-import { Icon } from "@/components/icons/icon"
 import { useWatchStyle } from "./style-context"
 
 /**
  * "Order Now" button pinned under the top bar, sliding up and fading out with it (ref: nav-v2/Configure.js).
- * It orders the colour currently picked on the page.
+ * It adds the colour currently picked on the page to the cart.
  */
 function PinnedOrder({ watch }: { watch: Watch }) {
   const nav = useNav()
@@ -26,16 +25,7 @@ function PinnedOrder({ watch }: { watch: Watch }) {
           : "top-[calc(var(--nav-main-bar-height)+1.38rem-5rem)] opacity-0",
       )}
     >
-      <a
-        href={whatsappOrderUrl(watch, style)}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Order the ${watch.name} on WhatsApp`}
-        className="btn btn-filled btn-dark inline-flex items-center gap-2 text-sm [--btn-height:2.25rem] [--padding:1rem] [&_svg]:size-3.5"
-      >
-        <Icon type="whatsapp" />
-        Order Now
-      </a>
+      <AddToCart watch={watch} colour={style} className="[&_.btn]:[--btn-height:2.25rem] [&_.btn]:[--padding:1rem] [&_svg]:size-3.5" />
     </div>
   )
 }

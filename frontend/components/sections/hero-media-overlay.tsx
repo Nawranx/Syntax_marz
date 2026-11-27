@@ -44,6 +44,8 @@ export type HeroMediaOverlayProps = {
   /** Product photo on a white background. */
   image: string
   imageAlt?: string
+  /** Hero video from the admin: plays full screen (muted, looping) in place of the photo. */
+  video?: { src: string; type: string }
   items: HeroRollerItem[]
 }
 
@@ -61,6 +63,7 @@ export function HeroMediaOverlay({
   ctaHref = "#",
   image,
   imageAlt = "",
+  video,
   items,
 }: HeroMediaOverlayProps) {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -130,16 +133,31 @@ export function HeroMediaOverlay({
         className="sticky top-0 col-[doc] row-start-1 h-[calc(100vh+2px)] w-full overflow-hidden pt-[var(--nav-main-bar-height)]"
         onClick={onMediaClick}
       >
-        {/* Photo area stops above the text block so the watch is never covered by the heading. */}
-        <div className="mx-auto h-[calc(100%-14rem)] w-full max-w-[1100px] bg-surface m:h-[calc(100%-17rem)]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={image}
-            alt={imageAlt}
-            fetchPriority="high"
-            className="product-photo size-full object-contain p-[clamp(0.5rem,3vw,2rem)]"
-          />
-        </div>
+        {video ? (
+          <video
+            aria-label={imageAlt}
+            className="absolute inset-0 size-full object-cover"
+            poster={image}
+            autoPlay={!reducedMotion}
+            muted
+            loop
+            playsInline
+            preload="metadata"
+          >
+            <source src={video.src} type={video.type} />
+          </video>
+        ) : (
+          /* Photo area stops above the text block so the watch is never covered by the heading. */
+          <div className="mx-auto h-[calc(100%-14rem)] w-full max-w-[1100px] bg-surface m:h-[calc(100%-17rem)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={image}
+              alt={imageAlt}
+              fetchPriority="high"
+              className="product-photo size-full object-contain p-[clamp(0.5rem,3vw,2rem)]"
+            />
+          </div>
+        )}
         <motion.div
           aria-hidden
           className="pointer-events-none absolute inset-0 z-[1] bg-accent/85 backdrop-blur-[5px]"

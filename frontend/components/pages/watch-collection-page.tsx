@@ -7,16 +7,17 @@ import { StyleProvider } from "@/components/watch-page/style-context"
 import { StyleExplorer } from "@/components/watch-page/style-explorer"
 import { StyleGallery } from "@/components/watch-page/style-gallery"
 import { WatchCover } from "@/components/watch-page/watch-cover"
+import { type Catalog, watchesIn } from "@/lib/catalog-shared"
 import { localPath, ROUTES } from "@/lib/site"
 import { productVideo } from "@/lib/videos"
-import { type Watch, WATCH_COLLECTIONS, WATCH_LINES, watchPath, watchesInLine } from "@/lib/watches"
+import { type Watch, watchPath } from "@/lib/watches"
 
 const SIMILAR_COUNT = 4
 
-/** Watches for the "Similar watches" cards: the same line first, then the other lines in turn. */
-function similarTo(watch: Watch) {
-  const sameLine = watchesInLine(watch.line).filter((w) => w.slug !== watch.slug)
-  const otherLines = WATCH_LINES.filter((l) => l.id !== watch.line).map((l) => watchesInLine(l.id))
+/** Watches for the "Similar watches" cards: the same collection first, then the other collections in turn. */
+function similarTo(catalog: Catalog, watch: Watch) {
+  const sameLine = watchesIn(catalog, watch.line).filter((w) => w.slug !== watch.slug)
+  const otherLines = catalog.collections.filter((c) => c.id !== watch.line).map((c) => watchesIn(catalog, c.id))
   const others = Array.from({ length: Math.max(0, ...otherLines.map((w) => w.length)) }, (_, i) => otherLines.map((w) => w[i]))
     .flat()
     .filter((w): w is Watch => Boolean(w))
@@ -29,17 +30,19 @@ function similarTo(watch: Watch) {
  * craft section with the watch rising → model card with drag to explore and
  * Order Now → similar watches → next watch.
  */
-export function WatchCollectionPage({ watch }: { watch: Watch }) {
+export async function WatchCollectionPage({ watch, catalog }: { watch: Watch; catalog: Catalog }) {
+  const all = catalog.watches
+  const video = await productVideo(watch.slug)
   const count = watch.images.length
   const image = (n: number) => watch.images[(n - 1) % count]
   const colour = (n: number) => watch.colours[(n - 1) % count]
 
-  const index = WATCH_COLLECTIONS.findIndex((w) => w.slug === watch.slug)
-  const total = WATCH_COLLECTIONS.length
-  const prev = total > 1 ? WATCH_COLLECTIONS[(index - 1 + total) % total] : undefined
-  const next = total > 1 ? WATCH_COLLECTIONS[(index + 1) % total] : undefined
+  const index = all.findIndex((w) => w.slug === watch.slug)
+  const total = all.length
+  const prev = total > 1 ? all[(index - 1 + total) % total] : undefined
+  const next = total > 1 ? all[(index + 1) % total] : undefined
 
-  const similar: FurtherCard[] = similarTo(watch).map((w) => ({
+  const similar: FurtherCard[] = similarTo(catalog, watch).map((w) => ({
     title: w.name,
     text: w.story.intro,
     href: localPath(watchPath(w.slug)),
@@ -50,7 +53,7 @@ export function WatchCollectionPage({ watch }: { watch: Watch }) {
     <StyleProvider>
       <SubNavigation
         heading={watch.name}
-        items={watchesInLine(watch.line).map((w) => ({ label: w.name, href: watchPath(w.slug), image: w.image }))}
+        items={watchesIn(catalog, watch.line).map((w) => ({ label: w.name, href: watchPath(w.slug), image: w.image }))}
         actions={[
           { label: "Get in touch", href: ROUTES.getInTouch, ariaLabel: "Get in touch" },
           { label: "Your wishlist", href: ROUTES.wishlist, ariaLabel: "Your wishlist" },
@@ -60,7 +63,7 @@ export function WatchCollectionPage({ watch }: { watch: Watch }) {
       <main id="main">
         <WatchCover watch={watch} />
         <ScrollZoomReveal
-          video={productVideo(watch.slug)}
+          video={video}
           images={watch.images}
           alt={`${watch.name} in motion`}
           leftText={watch.kicker}

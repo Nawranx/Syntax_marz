@@ -13,11 +13,13 @@ const FIELD = "field"
 type Sent = { name: string; url: string }
 
 /**
- * Contact form. There is no mail server, so sending opens WhatsApp with the message ready to send, and the
- * page thanks the visitor and tells them to press send there (with a button to open it again).
+ * Contact form: the message is saved for the admin's Messages page, then the page thanks the visitor and
+ * offers to continue the conversation on WhatsApp.
  */
 export function GetInTouchPage() {
   const [sent, setSent] = useState<Sent | null>(null)
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState("")
 
   return (
     <main id="main">
@@ -39,12 +41,13 @@ export function GetInTouchPage() {
               </span>
               <h2 className="headline40 mb-2">Thank you, {sent.name}!</h2>
               <p className="body40 mb-6 text-dark-grey m:text-lg">
-                Your message is ready in WhatsApp: press send there and we will reply as soon as we can.
+                We have received your message and will reply by email as soon as we can. For a quicker answer, you can
+                also chat with us on WhatsApp.
               </p>
               <div className="flex flex-wrap gap-3">
                 <a href={sent.url} target="_blank" rel="noopener noreferrer" className="btn btn-filled btn-dark inline-flex items-center gap-2 text-sm [&_svg]:size-4">
                   <Icon type="whatsapp" />
-                  Open WhatsApp again
+                  Chat on WhatsApp
                 </a>
                 <button type="button" onClick={() => setSent(null)} className="btn btn-filled btn-light text-sm">
                   Write another message
@@ -61,14 +64,26 @@ export function GetInTouchPage() {
           ) : (
             <form
               className="grid max-w-xl gap-5"
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault()
-                const data = new FormData(e.currentTarget)
-                const name = String(data.get("name") ?? "").trim()
-                const text = `Hello Marz, my name is ${name} (${String(data.get("email") ?? "").trim()}).\n\n${String(data.get("message") ?? "").trim()}`
-                const url = whatsappMessageUrl(text)
-                window.open(url, "_blank", "noopener,noreferrer")
-                setSent({ name, url })
+                const data = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>
+                setSending(true)
+                setError("")
+                try {
+                  const response = await fetch("/api/messages", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data),
+                  })
+                  if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || "Your message could not be sent.")
+                  const name = data.name.trim()
+                  const text = `Hello Marz, my name is ${name} (${data.email.trim()}).\n\n${data.message.trim()}`
+                  setSent({ name, url: whatsappMessageUrl(text) })
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : "Your message could not be sent.")
+                } finally {
+                  setSending(false)
+                }
               }}
             >
               <label className="grid gap-2">
@@ -83,11 +98,21 @@ export function GetInTouchPage() {
                 <span className="legend100 font-bold">Message</span>
                 <textarea required name="message" rows={5} className={`${FIELD} resize-y py-3`} placeholder="How can we help?" />
               </label>
-              <button type="submit" className="btn btn-filled btn-dark inline-flex w-fit items-center gap-2 text-sm [&_svg]:size-4">
-                <Icon type="whatsapp" />
-                Send message
+              {/* Hidden from people: bots that fill every field are ignored. */}
+              <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
+              {error && (
+                <p role="alert" className="legend100 rounded-lg bg-[#a3242f]/10 px-4 py-3 text-[#7d1a23]">
+                  {error}
+                </p>
+              )}
+              <button
+                type="submit"
+                disabled={sending}
+                className="btn btn-filled btn-dark inline-flex w-fit items-center gap-2 text-sm disabled:opacity-60 [&_svg]:size-4"
+              >
+                <BrandIcon type="contact" />
+                {sending ? "Sending…" : "Send message"}
               </button>
-              <p className="legend90 text-dark-grey">Sending opens WhatsApp with your message ready to send.</p>
             </form>
           )}
         </div>

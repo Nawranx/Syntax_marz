@@ -1,13 +1,8 @@
 import type { Metadata, Viewport } from "next"
 import localFont from "next/font/local"
-import { HomeScrollReset } from "@/components/navigation/home-scroll-reset"
-import { NavProvider } from "@/components/navigation/nav-context"
-import { SiteHeader } from "@/components/navigation/site-header"
 import { PreferencesProvider, preferencesScript } from "@/components/providers/preferences"
 import { BRAND } from "@/brand/brand"
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site"
-import { FloatingWhatsApp } from "@/components/layout/floating-whatsapp"
-import { Footer } from "@/components/layout/footer"
 import "./globals.css"
 
 /** Brand fonts (MARZ brand guidelines v2): Manrope for body and interface, Cormorant Garamond for headlines. */
@@ -60,15 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: preferencesScript }} />
       </head>
       <body>
-        <PreferencesProvider>
-          <NavProvider>
-            <HomeScrollReset />
-            <SiteHeader />
-            {children}
-            <Footer />
-            <FloatingWhatsApp />
-          </NavProvider>
-        </PreferencesProvider>
+        <PreferencesProvider>{children}</PreferencesProvider>
       </body>
     </html>
   )

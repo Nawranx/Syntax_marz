@@ -1,4 +1,5 @@
-import { getWatch, type Watch, WATCH_COLLECTIONS, WATCH_LINES, watchPath, watchesInLine } from "@/lib/watches"
+import { type Catalog, featuredWatches, watchesIn } from "@/lib/catalog-shared"
+import { type Watch, watchPath } from "@/lib/watches"
 
 export type NavLink = { label: string; href: string; ariaLabel?: string }
 
@@ -14,52 +15,50 @@ const ACTIONS: NavLink[] = [
 
 const toItem = (watch: Watch): BentoItem => ({ label: watch.name, href: watchPath(watch.slug), image: watch.image })
 
-/** Watches shown in the "Featured" section, which opens first like the reference menu. */
-const FEATURED = ["marz-onyx", "marz-jubilee", "resident-elite", "kd-dadz-prime"]
-
-/** "Featured", then one menu section per line: Marz, Resident, KD-Dadz. */
-export const menuSections: MenuSection[] = [
-  {
-    label: "Featured",
-    items: FEATURED.map((slug) => getWatch(slug)).filter((watch): watch is Watch => Boolean(watch)).map(toItem),
-    actions: [],
-  },
-  ...WATCH_LINES.map((line) => ({
-    label: line.label,
-    items: watchesInLine(line.id).map(toItem),
-    actions: ACTIONS,
-  })),
-].filter((section) => section.items.length > 0)
+/** "Featured" (watches featured in the admin), then one menu section per collection. */
+export function menuSections(catalog: Catalog): MenuSection[] {
+  return [
+    { label: "Featured", items: featuredWatches(catalog).map(toItem), actions: [] },
+    ...catalog.collections.map((collection) => ({
+      label: collection.label,
+      items: watchesIn(catalog, collection.id).map(toItem),
+      actions: ACTIONS,
+    })),
+  ].filter((section) => section.items.length > 0)
+}
 
 export const menuShortcuts: NavLink[] = [
   { label: "The collection", href: "/watches", ariaLabel: "The Marz collection" },
   { label: "Get in touch", href: "/get-in-touch", ariaLabel: "Get in touch" },
   { label: "Wishlist", href: "/wishlist", ariaLabel: "Your wishlist" },
+  { label: "Cart", href: "/cart", ariaLabel: "Your cart" },
 ]
 
-export const searchShortcuts: NavLink[] = [
-  ...WATCH_LINES.flatMap((line) => watchesInLine(line.id).slice(0, 1)).map((watch) => ({
-    label: watch.name,
-    href: watchPath(watch.slug),
-  })),
-  { label: "Get in touch", href: "/get-in-touch", ariaLabel: "Get in touch" },
-  { label: "Your wishlist", href: "/wishlist", ariaLabel: "Your wishlist" },
-]
+export function searchShortcuts(catalog: Catalog): NavLink[] {
+  return [
+    ...catalog.collections.flatMap((c) => watchesIn(catalog, c.id).slice(0, 1)).map((watch) => ({
+      label: watch.name,
+      href: watchPath(watch.slug),
+    })),
+    { label: "Get in touch", href: "/get-in-touch", ariaLabel: "Get in touch" },
+    { label: "Your wishlist", href: "/wishlist", ariaLabel: "Your wishlist" },
+  ]
+}
 
-/** Watches whose name or line matches a search query. */
-export function searchWatches(query: string) {
+/** Watches whose name or collection matches a search query. */
+export function searchWatches(catalog: Catalog, query: string) {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
   if (!words.length) return []
-  return WATCH_COLLECTIONS.filter((watch) => {
+  return catalog.watches.filter((watch) => {
     const haystack = `${watch.name} ${watch.kicker} ${watch.tagline}`.toLowerCase()
     return words.every((word) => haystack.includes(word))
   })
 }
 
-/** Line section containing the watch page at `pathname` (Featured only as a fallback), or -1. */
-export function sectionForPath(pathname: string) {
+/** Collection section containing the watch page at `pathname` (Featured only as a fallback), or -1. */
+export function sectionForPath(sections: MenuSection[], pathname: string) {
   const path = pathname.replace(/^\/en-sg/, "")
-  const matches = (index: number) => menuSections[index].items.some((item) => path === item.href)
-  const line = menuSections.findIndex((_, index) => index > 0 && matches(index))
-  return line !== -1 ? line : matches(0) ? 0 : -1
+  const matches = (index: number) => sections[index].items.some((item) => path === item.href)
+  const line = sections.findIndex((_, index) => index > 0 && matches(index))
+  return line !== -1 ? line : sections.length && matches(0) ? 0 : -1
 }
