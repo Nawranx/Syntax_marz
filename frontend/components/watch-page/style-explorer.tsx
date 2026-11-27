@@ -162,7 +162,7 @@ export function StyleExplorer({ watch, prev, next }: { watch: Watch; prev?: Neig
                     setStyle(i + 1)
                   }}
                   className={cn(
-                    "block size-8 overflow-hidden rounded-full bg-white ring-offset-2 ring-offset-light-grey transition-shadow",
+                    "block size-10 overflow-hidden rounded-full bg-white ring-offset-2 m:size-8 ring-offset-light-grey transition-shadow",
                     style === i + 1 ? "ring-2 ring-accent" : "ring-1 ring-grey hover:ring-mauve",
                   )}
                 >

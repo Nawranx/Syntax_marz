@@ -13,7 +13,7 @@ type Props = {
   action?: (id: string) => ReactNode
 }
 
-/** Rows of saved watch styles, shared by the cart and the wishlist. */
+/** Rows of saved watches, for the wishlist. */
 export function SavedList({ ids, onRemove, action }: Props) {
   const items = ids.map(getStyle).filter((item) => item !== null)
   return (
@@ -49,7 +49,7 @@ export function SavedList({ ids, onRemove, action }: Props) {
   )
 }
 
-/** Shown when the cart or wishlist has nothing in it. */
+/** Shown when the wishlist has nothing in it. */
 export function EmptyState({ children }: { children: ReactNode }) {
   return (
     <div className="rounded-md bg-surface p-8 text-center">

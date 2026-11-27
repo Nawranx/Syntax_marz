@@ -138,12 +138,16 @@
 @layer base {
   html {
     /*
-     * The whole site at 90% scale: every rem-based size (type, spacing, buttons) follows the root size.
+     * Desktop at 90% scale (phones and tablets stay at 100% so small text stays readable): every rem-based
+     * size (type, spacing, buttons) follows the root size.
      * Beyond 2560 × 1440 CSS pixels (4K, 5K, 8K at 100%) the page grows in proportion, so it keeps the same
      * look instead of shrinking into a corner; the height term keeps ultrawide and curved screens
      * (e.g. 3440 × 1440) from growing taller than they can show.
      */
-    font-size: max(90%, min(0.5625vw, 1vh));
+    font-size: 100%;
+    @media (min-width: 64.0625rem) {
+      font-size: max(90%, min(0.5625vw, 1vh));
+    }
     overscroll-behavior: contain;
     scrollbar-width: thin;
     overflow-x: hidden;
@@ -332,7 +336,7 @@
   letter-spacing: 0.1em;
   font-weight: 700;
   text-transform: uppercase;
-  font-size: clamp(0.6875rem, 0.5938rem + 0.2344vw, 0.875rem);
+  font-size: clamp(0.75rem, 0.6563rem + 0.2344vw, 0.875rem);
   line-height: 1.43;
 }
 
@@ -340,7 +344,7 @@
   letter-spacing: 0.1em;
   font-weight: 700;
   text-transform: uppercase;
-  font-size: clamp(0.5625rem, 0.4688rem + 0.2344vw, 0.75rem);
+  font-size: clamp(0.6875rem, 0.6rem + 0.2344vw, 0.75rem);
   line-height: 1.42;
 }
 

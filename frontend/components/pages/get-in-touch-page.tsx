@@ -29,7 +29,7 @@ export function GetInTouchPage() {
           </p>
           <h1 className="headline50 mb-4">Get in touch</h1>
           <p className="body40 mb-10 max-w-xl text-dark-grey m:text-lg">
-            Ask us about a watch from your cart or wishlist, or any question about the Marz collection.
+            Ask us about a watch from your wishlist, or any question about the Marz collection.
           </p>
 
           {sent ? (

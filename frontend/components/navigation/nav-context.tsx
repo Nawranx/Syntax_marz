@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { usePathname } from "next/navigation"
 import { sectionForPath } from "@/lib/navigation"
 
-export type Pane = "menu" | "search" | "languages" | "sub" | null
+export type Pane = "menu" | "search" | "sub" | null
 
 type NavState = {
   pane: Pane

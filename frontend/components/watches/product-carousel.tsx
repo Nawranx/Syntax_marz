@@ -93,7 +93,7 @@ export function ProductCarousel({ name, images, variant = "detail", href, priori
         "btn-icon btn-translucent-dark absolute top-1/2 z-[1] -translate-y-1/2 transition-[opacity,background] duration-300",
         dir < 0 ? "start-2 m:start-3" : "end-2 m:end-3",
         card &&
-          "size-8 [&_svg]:size-3 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/carousel:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100",
+          "size-10 [&_svg]:size-3.5 [@media(hover:hover)]:size-8 [@media(hover:hover)]:[&_svg]:size-3 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/carousel:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100",
       )}
     >
       <Icon type={dir < 0 ? "movePrevious" : "moveNext"} className="rtl:-scale-x-100" />
@@ -165,10 +165,10 @@ export function ProductCarousel({ name, images, variant = "detail", href, priori
         )}
 
         {count > 1 && (
-          <ul aria-label="Choose a photo" className={cn("absolute inset-x-0 z-[1] flex justify-center gap-1.5", card ? "bottom-2" : "bottom-4")}>
+          <ul aria-label="Choose a photo" className={cn("absolute inset-x-0 z-[1] flex justify-center gap-0 [@media(hover:hover)]:gap-1.5", card ? "bottom-0 [@media(hover:hover)]:bottom-2" : "bottom-2 [@media(hover:hover)]:bottom-4")}>
             {images.map((src, i) => (
               <li key={src}>
-                <button type="button" aria-label={`Show photo ${i + 1}`} aria-current={index === i} onClick={() => go(i)} className="flex h-4 items-center px-0.5">
+                <button type="button" aria-label={`Show photo ${i + 1}`} aria-current={index === i} onClick={() => go(i)} className="flex h-8 items-center px-1.5 [@media(hover:hover)]:h-4 [@media(hover:hover)]:px-0.5">
                   <span
                     className={cn(
                       "block h-[3px] rounded-full transition-[width,background] duration-300",

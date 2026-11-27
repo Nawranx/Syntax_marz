@@ -218,12 +218,12 @@ export function watchPath(slug: string) {
   return `/watches/${slug}`
 }
 
-/** Cart / wishlist id for one style of a model: `marz-onyx:3` (style numbers start at 1). */
+/** Wishlist id for one style of a model: `marz-onyx:3` (style numbers start at 1). */
 export function styleId(slug: string, style: number) {
   return `${slug}:${style}`
 }
 
-/** Resolve a cart / wishlist id back to its watch, style number and photo. */
+/** Resolve a wishlist id back to its watch, style number and photo. */
 export function getStyle(id: string) {
   const [slug, raw] = id.split(":")
   const watch = getWatch(slug ?? "")

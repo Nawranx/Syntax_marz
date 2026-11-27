@@ -4,8 +4,6 @@ import { useState, type ReactNode } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Icon } from "@/components/icons/icon"
-import { LANGUAGES_SECTION } from "@/components/navigation/menu-panes"
-import { useNav } from "@/components/navigation/nav-context"
 import { usePreferences } from "@/components/providers/preferences"
 import { Modal } from "@/components/ui/modal"
 import { localPath, ROUTES } from "@/lib/site"
@@ -28,7 +26,6 @@ export function FooterLink({ href, children }: { href: string; children: ReactNo
 }
 
 const PAGE_NAMES: Record<string, string> = {
-  [ROUTES.cart]: "Your cart",
   [ROUTES.wishlist]: "Your wishlist",
   [ROUTES.getInTouch]: "Get in touch",
 }
@@ -90,7 +87,7 @@ export function FooterBreadcrumbShare() {
                   type="button"
                   aria-label={`Share on ${item.label} - Opens in a new tab`}
                   onClick={() => window.open(item.url(encodeURIComponent(window.location.href)), "_blank", "noopener,noreferrer")}
-                  className="flex text-accent transition-transform duration-300 hover:-translate-y-0.5 hover:scale-110 [&_svg]:size-4"
+                  className="-m-3 flex p-3 text-accent transition-transform duration-300 hover:-translate-y-0.5 hover:scale-110 [&_svg]:size-4"
                 >
                   <Icon type={item.icon} />
                 </button>
@@ -132,21 +129,11 @@ function Toggle({ label, pressed, onToggle }: { label: string; pressed: boolean;
   )
 }
 
-/** Language switch and accessibility toggles. */
+/** Accessibility toggles. */
 export function FooterControlPanel() {
-  const nav = useNav()
   const { reducedMotion, contrast, toggleReducedMotion, toggleContrast } = usePreferences()
   return (
     <div id="a11y" className="flex flex-wrap items-center gap-x-8 gap-y-2">
-      <button
-        type="button"
-        aria-label="Singapore (EN) - Switch language"
-        className={CONTROL}
-        onClick={() => nav.open("menu", LANGUAGES_SECTION)}
-      >
-        <Icon type="language" />
-        Singapore (EN)
-      </button>
       <Toggle label="Reduce motion" pressed={reducedMotion} onToggle={toggleReducedMotion} />
       <Toggle label="Contrast" pressed={contrast} onToggle={toggleContrast} />
     </div>

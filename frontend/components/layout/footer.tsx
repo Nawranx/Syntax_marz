@@ -48,7 +48,6 @@ const CATEGORIES: FooterCategory[] = [
     icon: "gifting",
     links: [
       { label: "Your wishlist", href: localPath(ROUTES.wishlist) },
-      { label: "Your cart", href: localPath(ROUTES.cart) },
     ],
   },
   {
@@ -135,7 +134,6 @@ export function Footer() {
             <li>
               © {SITE_NAME} {new Date().getFullYear()}
             </li>
-            <li>Singapore</li>
           </ul>
         </section>
       </div>

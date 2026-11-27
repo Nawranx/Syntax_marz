@@ -108,7 +108,7 @@ export function StyleGallery({ name, images, colours }: { name: string; images: 
       <ul aria-label="Gallery pagination" className="mt-6 flex flex-wrap justify-center gap-1.5 px-[var(--outer-margin)]">
         {images.map((src, i) => (
           <li key={src}>
-            <button type="button" aria-label={`Show ${colours[i]}`} aria-current={index === i} onClick={() => go(i)} className="flex h-4 items-center">
+            <button type="button" aria-label={`Show ${colours[i]}`} aria-current={index === i} onClick={() => go(i)} className="flex h-8 items-center m:h-4">
               <span className={cn("block h-[3px] rounded-full transition-[width,background] duration-300", index === i ? "w-[3.75rem] bg-light-black" : "w-[2.25rem] bg-grey")} />
             </button>
           </li>

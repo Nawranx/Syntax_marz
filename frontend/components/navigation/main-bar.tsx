@@ -4,7 +4,6 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { motion } from "framer-motion"
 import { BrandIcon } from "@/components/icons/brand-icon"
-import { useCart } from "@/lib/cart"
 import { useFavourites } from "@/lib/favourites"
 import { localPath, ROUTES } from "@/lib/site"
 import { cn } from "@/lib/utils"
@@ -12,7 +11,7 @@ import { BRAND } from "@/brand/brand"
 import { useNav } from "./nav-context"
 
 const toolClass =
-  "pointer-events-auto relative flex items-center gap-[0.5em] px-2 py-[0.8rem] legend100 font-normal text-blush transition-colors duration-300 hover:text-rose-gold focus-visible:text-rose-gold [&_svg]:size-5 [&_svg]:transition-transform [&_svg]:duration-300 hover:[&_svg]:-translate-y-0.5 m:[&_svg]:size-[1.35rem] " +
+  "pointer-events-auto relative flex min-w-10 items-center justify-center gap-[0.5em] px-2 py-[0.8rem] legend100 font-normal text-blush transition-colors duration-300 hover:text-rose-gold focus-visible:text-rose-gold [&_svg]:size-5 [&_svg]:transition-transform [&_svg]:duration-300 hover:[&_svg]:-translate-y-0.5 m:[&_svg]:size-[1.35rem] " +
   "after:absolute after:inset-x-2 after:bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-rose-gold after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100 focus-visible:after:scale-x-100"
 
 function Burger({ open }: { open: boolean }) {
@@ -66,13 +65,12 @@ function HomeLogoLink({ className }: { className?: string }) {
   )
 }
 
-/** Sticky top bar: menu toggle, Marz logo, search / get in touch / wishlist / cart. */
+/** Sticky top bar: menu toggle, Marz logo, search / get in touch / wishlist. */
 export function MainBar() {
   const nav = useNav()
   const { list } = useFavourites()
-  const { count: cartCount } = useCart()
   const anyOpen = nav.pane !== null && nav.pane !== "sub"
-  const menuOpen = nav.pane === "menu" || nav.pane === "languages"
+  const menuOpen = nav.pane === "menu"
 
   return (
     <header
@@ -132,15 +130,6 @@ export function MainBar() {
               {list.length > 0 && (
                 <span className="absolute end-0 top-[0.35rem] min-w-3.5 rounded-full bg-rose-gold px-1 text-center text-[0.625rem] leading-[0.875rem] font-bold text-ink">
                   {list.length}
-                </span>
-              )}
-            </Link>
-            <Link href={localPath(ROUTES.cart)} className={cn(toolClass, "m:pe-1")} tabIndex={anyOpen ? -1 : undefined}>
-              <BrandIcon type="bag" />
-              <span className="visually-hidden">Cart</span>
-              {cartCount > 0 && (
-                <span className="absolute end-0 top-[0.35rem] min-w-3.5 rounded-full bg-rose-gold px-1 text-center text-[0.625rem] leading-[0.875rem] font-bold text-ink">
-                  {cartCount}
                 </span>
               )}
             </Link>

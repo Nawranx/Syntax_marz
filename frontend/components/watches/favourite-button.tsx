@@ -31,7 +31,7 @@ export function FavouriteButton({ watch, variant = "icon", className }: Props) {
         variant === "icon" && "btn-icon btn-light [&_svg]:size-4",
         variant === "pill" && "btn btn-filled btn-light px-5 text-sm [&_svg]:size-4",
         variant === "link" &&
-          "legend100 cursor-pointer font-bold text-accent decoration-rose-gold underline-offset-4 hover:underline [&_svg]:size-3.5 [&_svg]:transition-transform [&_svg]:duration-300 hover:[&_svg]:scale-125",
+          "legend100 -my-2 min-h-9 cursor-pointer py-2 font-bold text-accent decoration-rose-gold underline-offset-4 hover:underline [&_svg]:size-3.5 [&_svg]:transition-transform [&_svg]:duration-300 hover:[&_svg]:scale-125",
         className,
       )}
     >

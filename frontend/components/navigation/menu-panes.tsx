@@ -8,11 +8,8 @@ import { menuSections, menuShortcuts } from "@/lib/navigation"
 import { resolveHref } from "@/lib/site"
 import { cn } from "@/lib/utils"
 import { Bento } from "./bento"
-import { LanguagesContent } from "./languages-pane"
 import { BRAND } from "@/brand/brand"
 import { useNav } from "./nav-context"
-
-export const LANGUAGES_SECTION = -1
 
 const ease = [0.25, 1, 0.5, 1] as const
 const paneTransition = { duration: 0.45, ease: "easeOut" as const }
@@ -54,9 +51,8 @@ function HomeLogo({ onNavigate }: { onNavigate: () => void }) {
 
 function SectionPane({ index, desktop }: { index: number; desktop: boolean }) {
   const nav = useNav()
-  const languages = index === LANGUAGES_SECTION
-  const section = languages ? null : menuSections[index]
-  const label = languages ? "Languages" : section!.label
+  const section = menuSections[index]
+  const label = section.label
 
   return (
     <motion.nav
@@ -89,14 +85,11 @@ function SectionPane({ index, desktop }: { index: number; desktop: boolean }) {
           <span aria-hidden="true" className="absolute start-6 h-1/2 w-[0.5px] bg-light-black" />
           <p className="ms-2.5 font-bold text-accent">{label}</p>
         </div>
-        {languages ? (
-          <LanguagesContent />
-        ) : (
-          <>
-            <Bento items={section!.items} onNavigate={nav.close} />
-            {section!.actions.length > 0 && (
+        <>
+            <Bento items={section.items} onNavigate={nav.close} />
+            {section.actions.length > 0 && (
               <div className="flex flex-col items-center gap-3 pt-[1.87rem] m:pt-[3.75rem] l:mx-auto l:max-w-[22.5rem]">
-                {section!.actions.map((action) => {
+                {section.actions.map((action) => {
                   const target = resolveHref(action.href)
                   return (
                     <a
@@ -113,7 +106,6 @@ function SectionPane({ index, desktop }: { index: number; desktop: boolean }) {
               </div>
             )}
           </>
-        )}
       </div>
     </motion.nav>
   )
@@ -123,7 +115,7 @@ function SectionPane({ index, desktop }: { index: number; desktop: boolean }) {
 export function MenuPanes() {
   const nav = useNav()
   const desktop = useIsDesktop()
-  const open = nav.pane === "menu" || nav.pane === "languages"
+  const open = nav.pane === "menu"
   const firstButton = useRef<HTMLButtonElement>(null)
   const featured = menuSections[0]
 
@@ -209,22 +201,6 @@ export function MenuPanes() {
                       )
                     })}
                   </ul>
-                </li>
-                <li className="mt-6 m:mt-0">
-                  <button
-                    type="button"
-                    aria-label="Switch language"
-                    aria-expanded={nav.section === LANGUAGES_SECTION}
-                    className={cn(
-                      "flex w-fit items-center bg-transparent p-0 text-[14px] font-normal decoration-rose-gold decoration-1 underline-offset-4 transition-colors duration-300 hover:text-accent hover:underline",
-                      nav.section === LANGUAGES_SECTION ? "text-accent underline underline-offset-4" : "text-light-black",
-                    )}
-                    onClick={() => nav.setSection(LANGUAGES_SECTION)}
-                  >
-                    <Icon type="language" className="me-2 size-[15px]" />
-                    Singapore
-                    <span className="visually-hidden">Change language</span>
-                  </button>
                 </li>
               </ul>
             </div>

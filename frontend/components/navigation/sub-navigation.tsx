@@ -22,7 +22,7 @@ type Props = { heading: string; items: BentoItem[]; actions: NavLink[]; back?: N
 export function SubNavigation({ heading, items, actions, back }: Props) {
   const nav = useNav()
   const expandedState = nav.pane === "sub"
-  const hidden = nav.pane === "menu" || nav.pane === "search" || nav.pane === "languages"
+  const hidden = nav.pane === "menu" || nav.pane === "search"
   const [footerVisible, setFooterVisible] = useState(false)
   const [installed, setInstalled] = useState(false)
   // Keyboard focus on the pill keeps it on screen, whatever the top bar does.

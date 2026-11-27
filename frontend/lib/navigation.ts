@@ -9,7 +9,7 @@ export type MenuSection = { label: string; items: BentoItem[]; actions: NavLink[
 
 const ACTIONS: NavLink[] = [
   { label: "Get in touch", href: "/get-in-touch", ariaLabel: "Get in touch" },
-  { label: "Your cart", href: "/cart", ariaLabel: "Your cart" },
+  { label: "Your wishlist", href: "/wishlist", ariaLabel: "Your wishlist" },
 ]
 
 const toItem = (watch: Watch): BentoItem => ({ label: watch.name, href: watchPath(watch.slug), image: watch.image })
@@ -34,7 +34,6 @@ export const menuSections: MenuSection[] = [
 export const menuShortcuts: NavLink[] = [
   { label: "The collection", href: "/watches", ariaLabel: "The Marz collection" },
   { label: "Get in touch", href: "/get-in-touch", ariaLabel: "Get in touch" },
-  { label: "Cart", href: "/cart", ariaLabel: "Your cart" },
   { label: "Wishlist", href: "/wishlist", ariaLabel: "Your wishlist" },
 ]
 
@@ -44,7 +43,7 @@ export const searchShortcuts: NavLink[] = [
     href: watchPath(watch.slug),
   })),
   { label: "Get in touch", href: "/get-in-touch", ariaLabel: "Get in touch" },
-  { label: "Your cart", href: "/cart", ariaLabel: "Your cart" },
+  { label: "Your wishlist", href: "/wishlist", ariaLabel: "Your wishlist" },
 ]
 
 /** Watches whose name or line matches a search query. */

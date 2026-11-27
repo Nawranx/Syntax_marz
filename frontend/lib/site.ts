@@ -9,7 +9,6 @@ export const SITE_DESCRIPTION = "Discover the Marz watch collection: Marz, Resid
 export const ROUTES = {
   collection: "/watches",
   wishlist: "/wishlist",
-  cart: "/cart",
   getInTouch: "/get-in-touch",
 } as const
 
@@ -24,7 +23,7 @@ const APP_PATHS = new Set<string>([...Object.values(ROUTES), ...WATCH_PATHS])
 
 /**
  * Resolve an href to a page of this app.
- * Known routes (collection, watches, cart, get-in-touch, wishlist), hashes, mailto: and tel: stay live;
+ * Known routes (collection, watches, get-in-touch, wishlist), hashes, mailto: and tel: stay live;
  * anything else becomes `#`.
  */
 export function resolveHref(href?: string | null): ResolvedLink {
