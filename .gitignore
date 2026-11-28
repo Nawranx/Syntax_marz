@@ -27,14 +27,16 @@ next-env.d.ts
 frontend/lib/generated/
 backend/lib/generated/
 
+# seed data holds the admin password: kept out of git (copy it by hand where needed)
+backend/prisma/seed-data.json
+
 # testing
 test-results/
 playwright-report/
 
 # env files: keep secrets out of git; .env.example stays as a template
 .env
-.env.local
-.env.*.local
+.env.*
 !.env.example
 
 # vercel
