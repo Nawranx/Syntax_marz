@@ -1,5 +1,6 @@
 import { fail, failFrom, refreshSite } from "@/lib/admin-api"
 import { db } from "@/lib/db"
+import { sendMessageEmails } from "@/lib/mailer"
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -13,7 +14,9 @@ export async function POST(request: Request) {
     const email = String(body.email ?? "").trim().slice(0, 200)
     const message = String(body.message ?? "").trim().slice(0, 4000)
     if (!name || !message || !EMAIL.test(email)) return fail("Please fill in your name, a valid email and your message.")
-    await db.message.create({ data: { name, email, message } })
+    const saved = await db.message.create({ data: { name, email, message } })
+    // Thank-you to the sender and a notification to the team (a mail problem never loses the message).
+    await sendMessageEmails({ name, email, message, createdAt: saved.createdAt.toISOString() })
     refreshSite()
     return Response.json({ ok: true })
   } catch (error) {

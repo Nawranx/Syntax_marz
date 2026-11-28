@@ -20,10 +20,15 @@ async function send(method: "PATCH" | "POST", body: Record<string, string>) {
 const MIN_PASSWORD = 8
 
 /** Settings: the admin's name, email and password (shown hidden), editing the profile and changing the password. */
-export function SettingsManager({ profile }: { profile: Profile }) {
+export type SignIn = { id: string; at: string; ip: string; device: string; browser: string; place: string; latitude: number | null; longitude: number | null }
+
+export function SettingsManager({ profile, signIns }: { profile: Profile; signIns: SignIn[] }) {
   return (
     <div className="grid max-w-5xl gap-6 l:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <AccountCard profile={profile} />
+      <div className="grid h-fit gap-6">
+        <AccountCard profile={profile} />
+        <RecentSignIns signIns={signIns} />
+      </div>
       <div className="grid gap-6">
         <ProfileForm profile={profile} />
         <PasswordForm />
@@ -34,7 +39,7 @@ export function SettingsManager({ profile }: { profile: Profile }) {
 
 function AccountCard({ profile }: { profile: Profile }) {
   return (
-    <section className="h-fit rounded-2xl bg-ink p-6 text-blush">
+    <section className="h-fit rounded-2xl bg-white p-6 ring-1 ring-grey/40">
       <span className="mb-4 grid size-16 place-items-center rounded-full bg-rose-gold font-[family-name:var(--font-display)] text-3xl text-ink">
         {profile.name.slice(0, 1).toUpperCase()}
       </span>
@@ -48,7 +53,7 @@ function AccountCard({ profile }: { profile: Profile }) {
         </Row>
         <Row icon={<KeyRound />} label="Password">
           <span className="tracking-[0.3em]">••••••••</span>
-          <span className="mt-1 block text-xs tracking-normal text-blush/60">
+          <span className="mt-1 block text-xs tracking-normal text-dark-grey">
             {profile.passwordSource === "database" && profile.passwordUpdatedAt
               ? `Account last updated ${formatDate(profile.passwordUpdatedAt)}`
               : "From the .env file"}
@@ -63,9 +68,9 @@ function AccountCard({ profile }: { profile: Profile }) {
 function Row({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
   return (
     <div className="flex gap-3">
-      <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-blush/10 text-rose-gold [&_svg]:size-4 [&_svg]:stroke-[1.5]">{icon}</span>
+      <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-another-light-grey text-bordeaux [&_svg]:size-4 [&_svg]:stroke-[1.5]">{icon}</span>
       <div className="min-w-0">
-        <dt className="text-[0.6875rem] font-bold tracking-[0.1em] text-blush/60 uppercase">{label}</dt>
+        <dt className="text-[0.6875rem] font-bold tracking-[0.1em] text-dark-grey uppercase">{label}</dt>
         <dd className="mt-0.5 text-base">{children}</dd>
       </div>
     </div>
@@ -210,7 +215,7 @@ function PasswordForm() {
       return
     }
     setValues({ currentPassword: "", newPassword: "", confirmPassword: "" })
-    setSuccess("Your password was changed. Other devices signed in to the admin are signed out.")
+    setSuccess("Your password was changed: other devices are signed out, and we emailed you a confirmation.")
     router.refresh()
   }
 
@@ -255,5 +260,41 @@ function PasswordForm() {
         </div>
       </form>
     </Card>
+  )
+}
+
+/** Your last sign-ins: when, IP address, device, browser and location (each one was also emailed to you). */
+function RecentSignIns({ signIns }: { signIns: SignIn[] }) {
+  return (
+    <section className="rounded-2xl bg-white p-6 ring-1 ring-grey/40">
+      <h2 className="font-[family-name:var(--font-display)] text-[1.65rem] font-medium">Recent sign-ins</h2>
+      <p className="mb-4 text-sm text-dark-grey">Each sign-in is also emailed to you. Don&apos;t recognise one? Change your password.</p>
+      {signIns.length === 0 ? (
+        <p className="text-sm text-dark-grey">No sign-ins recorded yet.</p>
+      ) : (
+        <ul className="divide-y divide-grey/30">
+          {signIns.map((s, i) => (
+            <li key={s.id} className="py-3 text-sm first:pt-0 last:pb-0">
+              <p className="flex flex-wrap items-center justify-between gap-2 font-bold">
+                {formatDate(s.at)}
+                {i === 0 && <span className="rounded-full bg-[#2f9e5b]/12 px-2 py-0.5 text-[0.625rem] tracking-[0.06em] text-[#24553a] uppercase">Latest</span>}
+              </p>
+              <p className="text-dark-grey">
+                {s.device} · {s.browser} · IP {s.ip}
+              </p>
+              <p className="text-xs text-dark-grey">
+                {s.latitude !== null && s.longitude !== null ? (
+                  <a href={`https://www.google.com/maps?q=${s.latitude},${s.longitude}`} target="_blank" rel="noopener noreferrer" className="font-bold text-accent hover:underline">
+                    View location on the map
+                  </a>
+                ) : (
+                  s.place || "Location not shared"
+                )}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   )
 }

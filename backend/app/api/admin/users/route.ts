@@ -1,7 +1,6 @@
 import { currentUser, denyUnlessRoleAdmin, generatePassword, hashPassword } from "@/lib/admin-auth"
 import { failFrom } from "@/lib/admin-api"
 import { db } from "@/lib/db"
-import { adminLoginUrl } from "@/lib/env"
 import { sendAccountEmail } from "@/lib/mailer"
 import { EMAIL, ROLES, toUser } from "@/lib/users"
 
@@ -36,7 +35,7 @@ export async function POST(request: Request) {
 
     const password = generatePassword()
     const user = await db.admin.create({ data: { name, email, role: role!, invitedById: me.id, ...hashPassword(password) } })
-    const emailSent = await sendAccountEmail({ to: email, name, role: role!, password, kind: "invite", invitedBy: me.name, loginUrl: adminLoginUrl() })
+    const emailSent = await sendAccountEmail({ to: email, name, role: role!, password, kind: "invite", invitedBy: me.name })
     return Response.json({ user: toUser(user, me.id), password, emailSent })
   } catch (error) {
     return failFrom(error)

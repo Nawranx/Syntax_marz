@@ -1,10 +1,11 @@
-/** Shop currency symbol, from NEXT_PUBLIC_CURRENCY in .env (Malaysian ringgit by default). */
-export const CURRENCY = process.env.NEXT_PUBLIC_CURRENCY?.trim() || "RM"
+/** Shop currency, from NEXT_PUBLIC_CURRENCY in .env: Sri Lankan rupees ("Rs") by default. */
+export const CURRENCY = process.env.NEXT_PUBLIC_CURRENCY?.trim() || "Rs"
 
-/** RM50, RM49.90, RM1,250. */
+/** Rs 2,500 · Rs 2,499.50 · Rs 125,000 (Sri Lankan style, a space after a letter symbol). */
 export function formatPrice(amount: number) {
   const whole = Number.isInteger(amount)
-  return `${CURRENCY}${amount.toLocaleString("en-MY", { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 })}`
+  const number = amount.toLocaleString("en-LK", { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 })
+  return /[A-Za-z.]$/.test(CURRENCY) ? `${CURRENCY} ${number}` : `${CURRENCY}${number}`
 }
 
 /** Round to cents, avoiding floating point leftovers (0.1 + 0.2). */

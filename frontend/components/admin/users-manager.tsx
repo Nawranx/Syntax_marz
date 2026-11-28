@@ -219,14 +219,16 @@ function PasswordResult({ email, password, emailSent, kind }: { email: string; p
         {kind === "invite" ? "The account is ready." : "The new password is set; the old one no longer works."} This password is shown only now: copy it or take a
         screenshot.
       </p>
-      <div className="rounded-xl bg-ink p-4 text-porcelain">
-        <p className="text-[0.6875rem] font-bold tracking-[0.1em] text-porcelain/60 uppercase">Password for {email}</p>
-        <div className="mt-2 flex items-center gap-3">
-          <code className="min-w-0 flex-1 font-mono text-xl tracking-[0.08em] break-all text-rose-gold select-all">{password}</code>
+      <div className="rounded-xl bg-white p-4 ring-2 ring-bordeaux/25">
+        <p className="text-[0.6875rem] font-bold tracking-[0.1em] text-dark-grey uppercase">Password for {email}</p>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <code className="min-w-0 flex-1 rounded-lg bg-[#f7f7f8] px-4 py-3 text-center font-mono text-[1.75rem] leading-none font-bold tracking-[0.12em] break-all text-light-black select-all">
+            {password}
+          </code>
           <button
             type="button"
             onClick={copy}
-            className="flex h-10 shrink-0 items-center gap-2 rounded-full bg-rose-gold px-4 text-xs font-bold tracking-[0.06em] text-ink uppercase transition-transform active:scale-95 [&_svg]:size-4"
+            className="flex h-12 shrink-0 items-center gap-2 rounded-full bg-bordeaux px-5 text-xs font-bold tracking-[0.06em] text-white uppercase transition-transform active:scale-95 [&_svg]:size-4"
           >
             {copied ? <Check strokeWidth={2.5} /> : <Copy strokeWidth={2} />}
             {copied ? "Copied" : "Copy"}

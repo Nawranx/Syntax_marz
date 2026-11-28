@@ -1,13 +1,16 @@
 import { denyUnlessAdmin } from "@/lib/admin-auth"
-import { directUploads, fail, failFrom, priceField, refreshSite, text } from "@/lib/admin-api"
+import { colourNames, directUploads, fail, failFrom, pageCopy, refreshSite, text } from "@/lib/admin-api"
+import { parsePricing } from "@/lib/pricing"
 import { slugify } from "@/lib/catalog"
 import { deleteUploadedPhotos, type Uploaded, verifyUpload } from "@/lib/cloudinary"
 import { db } from "@/lib/db"
-import { roundMoney } from "@/lib/money"
-import { PHOTOS_PER_WATCH } from "@/lib/catalog"
+import { setFeatured } from "@/lib/featured"
+import { MIN_PHOTOS, PHOTOS_PER_WATCH } from "@/lib/catalog"
 
 /**
- * Add a product (multipart form): collection, name, tagline, description, price, featured ("on") and
+ * Add a product (multipart form): collection, name, tagline, description, price, featured ("on": Hero, at
+ * most 3, the oldest is replaced), product page copy (headline, intro, story, craftHeading, craftText, spec),
+ * colours (JSON names per photo) and
  * images (1–6 photos, uploaded to Cloudinary by the browser: JSON
  * [{ publicId, name }] in the "uploads" field).
  */
@@ -22,7 +25,7 @@ export async function POST(request: Request) {
     const name = text(form, "name", 80)
     const tagline = text(form, "tagline", 160)
     const description = text(form, "description", 2000)
-    const price = priceField(form)
+    const pricing = parsePricing({ showPrice: form.get("showPrice") ?? "on", price: form.get("price"), salePrice: form.get("salePrice"), stock: form.get("stock") })
     const images = directUploads(form)
     uploads = images.map((i) => i.publicId)
     const reject = async (message: string) => (await deleteUploadedPhotos(uploads), fail(message))
@@ -31,8 +34,8 @@ export async function POST(request: Request) {
     if (!name) return reject("Give the product a title.")
     if (!tagline) return reject("Add a short description.")
     if (!description) return reject("Add a description.")
-    if (Number.isNaN(price)) return reject("Enter a price between 0 and 1,000,000.")
-    if (!images.length) return reject("Add at least one photo.")
+    if (!pricing.data) return reject(Object.values(pricing.errors ?? {})[0] ?? "Check the price.")
+    if (images.length < MIN_PHOTOS) return reject(`Add at least ${MIN_PHOTOS} photos (one per colour).`)
     if (images.length > PHOTOS_PER_WATCH) return reject(`Add up to ${PHOTOS_PER_WATCH} photos.`)
     // Photos were uploaded straight to Cloudinary by the browser: each is checked there below.
 
@@ -44,23 +47,25 @@ export async function POST(request: Request) {
     for (const image of images) uploaded.push(await verifyUpload(image.publicId, "image", image.name))
     const last = await db.product.aggregate({ _max: { position: true } })
 
-    await db.product.create({
+    const colours = colourNames(form)
+    const created = await db.product.create({
       data: {
         slug,
         name,
         tagline,
         description,
+        ...pageCopy(form),
         collectionId: collection,
-        price: price > 0 ? roundMoney(price) : null,
-        featured: form.get("featured") === "on",
+        ...pricing.data,
         position: (last._max.position ?? 0) + 1,
         images: {
-          create: uploaded.map((u, i) => ({ url: u.url, publicId: u.publicId, width: u.width, height: u.height, position: i })),
+          create: uploaded.map((u, i) => ({ url: u.url, publicId: u.publicId, width: u.width, height: u.height, position: i, colourName: colours[i] || null })),
         },
       },
     })
+    const replaced = form.get("featured") === "on" ? await setFeatured(created.id, true) : []
     refreshSite()
-    return Response.json({ slug })
+    return Response.json({ slug, replaced })
   } catch (error) {
     await deleteUploadedPhotos(uploads)
     return failFrom(error)

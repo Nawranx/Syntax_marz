@@ -5,9 +5,9 @@ import Link from "next/link"
 import { AnimatePresence, motion } from "framer-motion"
 import { Icon } from "@/components/icons/icon"
 import { SlideUp } from "@/components/motion/slide-up"
+import { PriceTag, StockNote } from "@/components/watches/price-tag"
 import { FavouriteButton } from "@/components/watches/favourite-button"
 import { AddToCart } from "@/components/cart/add-to-cart"
-import { formatPrice } from "@/lib/money"
 import { localPath, ROUTES } from "@/lib/site"
 import { cn } from "@/lib/utils"
 import { type Watch, watchPath } from "@/lib/watches"
@@ -61,7 +61,12 @@ export function StyleExplorer({ watch, prev, next }: { watch: Watch; prev?: Neig
           <FavouriteButton watch={watch} variant="link" className="mb-4" />
           <h2 className="headline50 mb-2 text-light-black">{watch.name}</h2>
           <p className="body40 mb-4 font-light text-dark-grey m:text-lg">{watch.story.spec}</p>
-          <p className="mb-3 font-[family-name:var(--font-display)] text-3xl text-bordeaux">{watch.price ? formatPrice(watch.price) : "Price on request"}</p>
+          {watch.price ? (
+            <p className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <PriceTag watch={watch} size="page" />
+              <StockNote watch={watch} className="text-sm" />
+            </p>
+          ) : null}
           <p className="legend100 mb-6 text-light-black" aria-live="polite">
             <span className="font-bold">{watch.colours[style - 1]}</span>
             <span className="text-dark-grey">

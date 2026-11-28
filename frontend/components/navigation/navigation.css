@@ -198,7 +198,7 @@
   );
   border-radius: 0.38rem;
   opacity: clamp(0, max(var(--pinned, 0), var(--force, 0), var(--expanded, 0)) * 2, 1);
-  background: rgb(var(--marz-porcelain) / calc(0.7 + 0.3 * var(--expanded, 0)));
+  background: rgb(var(--pure-white) / calc(0.75 + 0.25 * var(--expanded, 0)));
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
   pointer-events: none;
@@ -207,7 +207,7 @@
 
 @media (any-hover: hover) and (any-pointer: fine) {
   .sub-pane:hover {
-    background: rgb(var(--marz-porcelain) / calc(0.9 + 0.3 * var(--expanded, 0)));
+    background: rgb(var(--pure-white) / calc(0.92 + 0.08 * var(--expanded, 0)));
   }
 }
 

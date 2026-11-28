@@ -27,18 +27,27 @@ export async function POST(request: Request) {
   }
 }
 
-/** Move an empty collection created in the admin to the recycle bin: ?id=<collection id>. */
+/**
+ * Move a collection to the recycle bin (admin and staff): ?id=<collection id>. A collection that still has
+ * products needs &withProducts=1: its products go to the bin with it (restoring the collection brings them
+ * back). Without it, the answer says how many products it has.
+ */
 export async function DELETE(request: Request) {
   const denied = await denyUnlessAdmin()
   if (denied) return denied
-  const id = new URL(request.url).searchParams.get("id") ?? ""
-  const collection = await db.collection.findFirst({
-    where: { id, deletedAt: null },
-    include: { _count: { select: { products: { where: { deletedAt: null } } } } },
-  })
-  if (!collection || collection.builtIn) return fail("Only collections created in the admin can be deleted.")
-  if (collection._count.products) return fail("Move or delete the products in this collection first.")
-  await db.collection.update({ where: { id }, data: { deletedAt: new Date() } })
+  const params = new URL(request.url).searchParams
+  const id = params.get("id") ?? ""
+  const collection = await db.collection.findFirst({ where: { id, deletedAt: null } })
+  if (!collection) return fail("Collection not found.", 404)
+  const products = await db.product.count({ where: { collectionId: id, deletedAt: null } })
+  if (products && params.get("withProducts") !== "1")
+    return Response.json({ error: `The ${collection.label} collection has ${products} ${products === 1 ? "product" : "products"}.`, products }, { status: 409 })
+  // One moment for both, so the bin knows these products went with the collection.
+  const now = new Date()
+  await db.$transaction([
+    db.product.updateMany({ where: { collectionId: id, deletedAt: null }, data: { deletedAt: now, featured: false, featuredAt: null } }),
+    db.collection.update({ where: { id }, data: { deletedAt: now } }),
+  ])
   refreshSite()
-  return Response.json({ ok: true })
+  return Response.json({ ok: true, products })
 }

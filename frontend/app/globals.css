@@ -164,6 +164,8 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    /* Cormorant's default old-style figures make 0 look like "o" (RM0 reads "RMo"): use lining figures everywhere. */
+    font-variant-numeric: lining-nums;
   }
 
   html.scroll-lock {
@@ -421,7 +423,7 @@
   background:
     linear-gradient(112deg, #fff0 27%, #ffffff03 32%, #ffffff42 42%, #ffffff70 46%, #ffffff18 53%, #fff0 61%) var(--glass-shine) 0 / 300% 100% no-repeat,
     linear-gradient(150deg, #ffffff32, #ffffff08 42%, #ffffff24),
-    var(--container, rgb(var(--marz-porcelain) / 0.9));
+    var(--container, rgb(var(--pure-white) / 0.9));
   box-shadow:
     inset 0 1px 1px var(--glass-edge),
     inset 0 -1px 1px var(--glass-edge-low),
@@ -493,9 +495,9 @@
   }
 }
 
-/* Secondary: outlined Porcelain glass with Bordeaux text (brand v2: secondary = outline). */
+/* Secondary: outlined white glass with Bordeaux text (brand v2: secondary = outline). */
 @utility btn-light {
-  --container: rgb(var(--marz-porcelain) / 0.9);
+  --container: rgb(var(--pure-white) / 0.9);
   --text: rgb(var(--marz-bordeaux));
   outline: 1px solid rgb(var(--marz-bordeaux) / 0.35);
   outline-offset: -1px;
@@ -745,9 +747,9 @@ html.prefers-reduced-motion .roller-card {
     width: 100%;
     min-height: 3rem;
     padding-inline: 1rem;
-    border: 1px solid rgb(var(--marz-dusk-mauve) / 0.7);
+    border: 1px solid rgb(var(--marz-oxblood-ink) / 0.16);
     border-radius: 0.5rem;
-    background: rgb(var(--marz-porcelain));
+    background: rgb(var(--pure-white));
     color: rgb(var(--marz-oxblood-ink));
     outline: none;
     transition:

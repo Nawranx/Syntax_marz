@@ -60,19 +60,19 @@ export function HelpPage({ faqs, policies }: { faqs: Faq[]; policies: Policy[] }
         </div>
       </section>
 
-      {/* 1. FAQ: dark band, like the reference design */}
-      <section id="faq" className="dark-theme full-grid scroll-mt-24 bg-ink px-4 py-[clamp(3rem,8vw,5rem)] s:px-[8vw]">
+      {/* 1. FAQ: the reference design, on a light band */}
+      <section id="faq" className="full-grid scroll-mt-24 bg-surface px-4 py-[clamp(3rem,8vw,5rem)] s:px-[8vw]">
         <div className="col-[main]">
-          <h2 className="headline40 mb-2 text-center text-porcelain">Frequently asked questions</h2>
-          <p className="mb-8 text-center text-sm text-porcelain/70">Tap a question to see the answer.</p>
+          <h2 className="headline40 mb-2 text-center">Frequently asked questions</h2>
+          <p className="mb-8 text-center text-sm text-dark-grey">Tap a question to see the answer.</p>
           {faqItems.length ? (
-            <Accordion items={faqItems} tone="dark" />
+            <Accordion items={faqItems} tone="light" />
           ) : (
-            <p className="text-center text-porcelain/70">No questions yet.</p>
+            <p className="text-center text-dark-grey">No questions yet.</p>
           )}
-          <p className="mt-8 text-center text-sm text-porcelain/70">
+          <p className="mt-8 text-center text-sm text-dark-grey">
             Still have a question?{" "}
-            <Link href={localPath(ROUTES.getInTouch)} className="font-bold text-rose-gold underline-offset-4 hover:underline">
+            <Link href={localPath(ROUTES.getInTouch)} className="font-bold text-accent underline-offset-4 hover:underline">
               Get in touch
             </Link>
           </p>

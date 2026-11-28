@@ -1,7 +1,6 @@
 import { currentUser, denyUnlessRoleAdmin, generatePassword, hashPassword, startSession } from "@/lib/admin-auth"
 import { fail, failFrom } from "@/lib/admin-api"
 import { db } from "@/lib/db"
-import { adminLoginUrl } from "@/lib/env"
 import { sendAccountEmail } from "@/lib/mailer"
 
 type Context = { params: Promise<{ id: string }> }
@@ -19,7 +18,7 @@ export async function POST(_request: Request, { params }: Context) {
     const user = await db.admin.findUnique({ where: { id } })
     if (!user) return fail("User not found.", 404)
     const password = generatePassword()
-    const updated = await db.admin.update({ where: { id }, data: hashPassword(password) })
+    const updated = await db.admin.update({ where: { id }, data: { ...hashPassword(password), passwordWeak: false, passwordLeaked: false, securityEmailAt: null } })
     if (updated.id === me.id) await startSession(updated) // stay signed in yourself
     const emailSent = await sendAccountEmail({
       to: user.email,
@@ -28,7 +27,6 @@ export async function POST(_request: Request, { params }: Context) {
       password,
       kind: "reset",
       invitedBy: me.name,
-      loginUrl: adminLoginUrl(),
     })
     return Response.json({ password, emailSent })
   } catch (error) {

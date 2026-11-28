@@ -65,7 +65,16 @@ export function CartPage() {
                           {line.watch.name}
                         </Link>
                         <p className="text-xs text-dark-grey">{line.colourName}</p>
-                        <p className="mt-1 text-sm font-bold">{formatPrice(line.unitPrice)}</p>
+                        <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm">
+                          <span className="font-bold">{formatPrice(line.unitPrice)}</span>
+                          {line.watch.originalPrice ? <s className="text-xs text-dark-grey">{formatPrice(line.watch.originalPrice)}</s> : null}
+                          {line.watch.discountPercent ? <span className="rounded-full bg-bordeaux px-1.5 text-[0.625rem] font-bold text-white">-{line.watch.discountPercent}%</span> : null}
+                        </p>
+                        {line.watch.stock === 0 ? (
+                          <p className="mt-1 text-xs font-bold text-[#a3242f]">Out of stock: please remove it to check out.</p>
+                        ) : line.watch.stock != null && line.quantity > line.watch.stock ? (
+                          <p className="mt-1 text-xs font-bold text-[#a3242f]">Only {line.watch.stock} left: please lower the quantity.</p>
+                        ) : null}
                       </div>
 
                       <div role="group" aria-label={`Quantity of ${line.watch.name}`} className="flex h-10 w-fit items-center rounded-full bg-white ring-1 ring-grey/60">
@@ -84,7 +93,7 @@ export function CartPage() {
                         <button
                           type="button"
                           aria-label="Increase quantity"
-                          disabled={line.quantity >= MAX_QUANTITY}
+                          disabled={line.quantity >= Math.min(MAX_QUANTITY, line.watch.stock ?? MAX_QUANTITY)}
                           onClick={() => cart.setQuantity(line.slug, line.colour, line.quantity + 1)}
                           className="grid size-10 place-items-center rounded-full text-bordeaux transition-colors hover:bg-another-light-grey disabled:opacity-35 [&_svg]:size-4"
                         >

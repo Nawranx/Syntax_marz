@@ -43,7 +43,7 @@ export function ScrollZoomReveal({ video, images, alt, leftText, rightText }: Pr
 
   if (reducedMotion) {
     return (
-      <section aria-label={alt} className="relative h-[100vh] overflow-hidden bg-ink">
+      <section aria-label={alt} className="relative h-[100vh] overflow-hidden bg-white">
         <Media video={video} images={images} alt={alt} still />
       </section>
     )
@@ -55,7 +55,7 @@ export function ScrollZoomReveal({ video, images, alt, leftText, rightText }: Pr
         <motion.span style={{ opacity: sideOpacity }} className="w-[100px] shrink-0 text-end font-[family-name:var(--font-display)] text-[22px] font-medium whitespace-nowrap text-light-black m:w-[160px] m:text-[40px] xxl:w-[250px] xxl:text-[55px]">
           {leftText}
         </motion.span>
-        <motion.div style={{ width, height, borderRadius }} className="relative shrink-0 overflow-hidden bg-ink">
+        <motion.div style={{ width, height, borderRadius }} className="relative shrink-0 overflow-hidden bg-surface">
           <div className="absolute top-1/2 left-1/2 h-[100vh] w-[100vw] -translate-x-1/2 -translate-y-1/2">
             <Media video={video} images={images} alt={alt} />
           </div>

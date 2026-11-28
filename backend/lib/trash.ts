@@ -1,5 +1,6 @@
 import { deleteUnusedFiles } from "@/lib/cloudinary"
 import { db, toNumber } from "@/lib/db"
+import { enforceFeaturedLimit } from "@/lib/featured"
 import { formatPrice } from "@/lib/money"
 import { STATUS_FROM_DB } from "@/lib/orders"
 import type { BinItem, BinKind } from "@/lib/shop-types"
@@ -20,7 +21,7 @@ const deleted = { deletedAt: { not: null } } as const
 export async function binItems(): Promise<BinItem[]> {
   const [products, collections, orders, messages, media, faqs] = await Promise.all([
     db.product.findMany({ where: deleted, include: { images: { orderBy: { position: "asc" }, take: 1 }, collection: true } }),
-    db.collection.findMany({ where: deleted }),
+    db.collection.findMany({ where: deleted, include: { products: { where: deleted, select: { deletedAt: true } } } }),
     db.order.findMany({ where: deleted, include: { items: true } }),
     db.message.findMany({ where: deleted }),
     db.media.findMany({ where: deleted, include: { product: { select: { name: true } } } }),
@@ -42,13 +43,16 @@ export async function binItems(): Promise<BinItem[]> {
       image: p.images[0]?.url,
       deletedAt: p.deletedAt!.toISOString(),
     })),
-    ...collections.map((c) => ({
+    ...collections.map((c) => {
+      const withIt = c.products.filter((p) => p.deletedAt?.getTime() === c.deletedAt!.getTime()).length
+      return {
       key: `collection:${c.id}`,
       kind: "collection" as const,
       label: `${c.label} collection`,
-      details: c.tagline,
+      details: withIt ? `${c.tagline} · with ${withIt} ${withIt === 1 ? "product" : "products"}` : c.tagline,
       deletedAt: c.deletedAt!.toISOString(),
-    })),
+      }
+    }),
     ...orders.map((o) => ({
       key: `order:${o.id}`,
       kind: "order" as const,
@@ -104,12 +108,16 @@ export async function restore(key: string) {
       if (!product) throw new BinError(GONE)
       if (product.collection.deletedAt) throw new BinError(`Restore the ${product.collection.label} collection first.`)
       await db.product.update({ where: { id }, data: { deletedAt: null } })
+      await enforceFeaturedLimit()
       return product.name
     }
     case "collection": {
       const collection = await db.collection.findFirst({ where: { id, ...deleted } })
       if (!collection) throw new BinError(GONE)
-      await db.collection.update({ where: { id }, data: { deletedAt: null } })
+      await db.$transaction([
+        db.collection.update({ where: { id }, data: { deletedAt: null } }),
+        db.product.updateMany({ where: { collectionId: id, deletedAt: collection.deletedAt }, data: { deletedAt: null } }),
+      ])
       return `${collection.label} collection`
     }
     case "order": {
@@ -162,9 +170,11 @@ export async function deleteForever(key: string) {
       return
     }
     case "collection": {
-      const collection = await db.collection.findFirst({ where: { id, ...deleted }, include: { _count: { select: { products: true } } } })
+      const collection = await db.collection.findFirst({ where: { id, ...deleted } })
       if (!collection) throw new BinError(GONE)
-      if (collection._count.products) throw new BinError("Products in the recycle bin still belong to this collection: delete them for good first.")
+      if (await db.product.count({ where: { collectionId: id, deletedAt: null } }))
+        throw new BinError("Some products of this collection are back in the shop: move them to another collection first.")
+      for (const product of await db.product.findMany({ where: { collectionId: id, ...deleted }, select: { id: true } })) await deleteForever(`product:${product.id}`)
       await db.collection.delete({ where: { id } })
       return
     }

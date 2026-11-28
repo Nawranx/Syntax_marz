@@ -84,15 +84,19 @@ export function MediaManager({ hero, products }: { hero: MediaVideo | null; prod
               <button
                 type="button"
                 disabled={!item.video}
-                onClick={() => item.video && setViewing({ title: item.name, video: item.video, poster: item.image })}
-                className="group relative aspect-video overflow-hidden bg-surface disabled:cursor-default"
+                onClick={() => item.video && setViewing({ title: item.name, video: item.video })}
+                className="group relative aspect-video overflow-hidden bg-ink disabled:cursor-default disabled:bg-[#fafafa]"
                 aria-label={item.video ? `Play the ${item.name} video` : `${item.name} has no video`}
               >
                 {item.video ? (
-                  <video src={`${item.video.src}#t=1`} poster={item.image} muted preload="metadata" playsInline className="size-full object-cover" />
+                  <video src={`${item.video.src}#t=1`} muted preload="metadata" playsInline className="size-full object-cover" />
                 ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={item.image} alt="" loading="lazy" className="product-photo size-full object-contain p-3 opacity-60" />
+                  <span className="grid size-full place-items-center text-dark-grey">
+                    <span className="grid justify-items-center gap-1.5 text-xs">
+                      <Film className="size-7 text-grey" strokeWidth={1.25} />
+                      {item.source === "off" ? "Video turned off" : "No video yet"}
+                    </span>
+                  </span>
                 )}
                 {item.video && (
                   <span className="absolute inset-0 grid place-items-center bg-ink/0 transition-colors group-hover:bg-ink/30">
@@ -110,7 +114,7 @@ export function MediaManager({ hero, products }: { hero: MediaVideo | null; prod
                 </span>
                 <div className="mt-auto flex flex-wrap justify-end gap-1.5 border-t border-grey/30 pt-3">
                   {item.video && (
-                    <IconButton label={`View the ${item.name} video`} onClick={() => setViewing({ title: item.name, video: item.video!, poster: item.image })}>
+                    <IconButton label={`View the ${item.name} video`} onClick={() => setViewing({ title: item.name, video: item.video! })}>
                       <Eye strokeWidth={1.5} />
                     </IconButton>
                   )}

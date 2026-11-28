@@ -160,7 +160,7 @@ export function HeroMediaOverlay({
         )}
         <motion.div
           aria-hidden
-          className="pointer-events-none absolute inset-0 z-[1] bg-accent/85 backdrop-blur-[5px]"
+          className="pointer-events-none absolute inset-0 z-[1] bg-white/85 backdrop-blur-[5px]"
           style={{ opacity: reducedMotion ? (installationVisible ? 1 : 0) : focusWithin ? 1 : overlayOpacity }}
         />
       </div>

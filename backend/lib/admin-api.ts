@@ -55,3 +55,26 @@ export function priceField(form: FormData, key = "price") {
   const price = Number(raw)
   return Number.isFinite(price) && price >= 0 && price <= 1_000_000 ? price : Number.NaN
 }
+
+/** Product page copy fields of the product form (empty ones are stored as null: default copy is used). */
+export function pageCopy(form: FormData) {
+  const field = (key: string, max: number) => text(form, key, max) || null
+  return {
+    headline: field("headline", 120),
+    intro: field("intro", 300),
+    story: field("story", 2000),
+    craftHeading: field("craftHeading", 120),
+    craftText: field("craftText", 1200),
+    spec: field("spec", 160),
+  }
+}
+
+/** Colour name for each photo, in the final photo order (form field "colours": JSON array of strings). */
+export function colourNames(form: FormData) {
+  try {
+    const list = JSON.parse(String(form.get("colours") ?? "[]"))
+    return Array.isArray(list) ? list.map((c) => String(c ?? "").trim().slice(0, 60)) : []
+  } catch {
+    return []
+  }
+}

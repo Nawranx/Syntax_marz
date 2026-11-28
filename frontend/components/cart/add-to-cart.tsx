@@ -36,6 +36,14 @@ export function AddToCart({ watch, colour = 1, withQuantity, variant = "primary"
   if (!watch.price) {
     return <OrderButton watch={watch} colour={colour} variant="secondary" label="Ask for price" className={className} />
   }
+  const max = Math.min(MAX_QUANTITY, watch.stock ?? MAX_QUANTITY)
+  if (max <= 0) {
+    return (
+      <button type="button" disabled className={cn("btn btn-filled btn-light min-w-0 flex-1 cursor-not-allowed text-sm opacity-60", className)}>
+        Out of stock
+      </button>
+    )
+  }
 
   return (
     <div className={cn("flex min-w-0 items-center gap-2", className)}>
@@ -56,8 +64,8 @@ export function AddToCart({ watch, colour = 1, withQuantity, variant = "primary"
           <button
             type="button"
             aria-label="Increase quantity"
-            disabled={quantity >= MAX_QUANTITY}
-            onClick={() => setQuantity((q) => Math.min(MAX_QUANTITY, q + 1))}
+            disabled={quantity >= max}
+            onClick={() => setQuantity((q) => Math.min(max, q + 1))}
             className="grid size-10 place-items-center rounded-full text-bordeaux transition-colors hover:bg-another-light-grey disabled:opacity-35 [&_svg]:size-4"
           >
             <Plus strokeWidth={1.75} />

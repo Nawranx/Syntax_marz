@@ -48,7 +48,7 @@ export type BinItem = {
 
 /** The shop's contact details (dashboard: Contact). Empty fields are not shown. */
 export type Contact = {
-  /** Digits with country code, e.g. 60123456789. */
+  /** Digits with country code, e.g. 94771234567. */
   whatsapp: string
   phone: string
   email: string

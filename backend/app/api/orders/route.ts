@@ -1,16 +1,17 @@
 import { fail, failFrom, refreshSite } from "@/lib/admin-api"
-import { db, toNumber } from "@/lib/db"
+import { db } from "@/lib/db"
 import { Prisma } from "@/lib/generated/prisma/client"
-import { sendOrderEmail } from "@/lib/mailer"
+import { sendOrderEmails } from "@/lib/mailer"
 import { CURRENCY, roundMoney } from "@/lib/money"
 import { orderInclude, toOrder } from "@/lib/orders"
+import { sellingPrice } from "@/lib/pricing"
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PHONE = /^\+?[\d\s()-]{7,20}$/
 const KEY = /^[a-zA-Z0-9-]{8,64}$/
 const MAX_LINES = 30
 const MAX_QUANTITY = 20
-const TIME_ZONE = process.env.SHOP_TIMEZONE?.trim() || "Asia/Kuala_Lumpur"
+const TIME_ZONE = process.env.SHOP_TIMEZONE?.trim() || "Asia/Colombo"
 
 type Body = {
   key?: string
@@ -35,6 +36,8 @@ type Line = {
 function day(date: Date) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(date).replaceAll("-", "")
 }
+
+class StockError extends Error {}
 
 const isUniqueError = (error: unknown) => error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002"
 
@@ -84,8 +87,9 @@ export async function POST(request: Request) {
       const product = products.find((p) => p.slug === String(line.slug ?? ""))
       const quantity = Math.floor(Number(line.quantity))
       if (!product) return fail("A product in your cart is no longer available. Please review your cart.", 409)
-      const price = toNumber(product.price)
-      if (!(price > 0)) return fail(`${product.name} has no price yet, so it can't be ordered online.`, 409)
+      const price = sellingPrice(product)
+      if (!price) return fail(`${product.name} is ordered by asking us on WhatsApp, so it can't be ordered online.`, 409)
+      if (product.stock === 0) return fail(`${product.name} is out of stock. Please remove it from your cart.`, 409)
       if (!(quantity >= 1 && quantity <= MAX_QUANTITY)) return fail("Please check the quantities in your cart.")
       const colour = Math.min(Math.max(Math.floor(Number(line.colour)) || 1, 1), Math.max(product.images.length, 1))
       const merged = lines.find((l) => l.productId === product.id && l.colour === colour)
@@ -111,6 +115,15 @@ export async function POST(request: Request) {
     if (!lines.length) return fail("Your cart is empty.")
     const total = roundMoney(lines.reduce((sum, l) => sum + l.subtotal, 0))
 
+    // Stock: the whole quantity of each tracked product must be available.
+    const wanted = new Map<string, number>()
+    for (const l of lines) wanted.set(l.productId, (wanted.get(l.productId) ?? 0) + l.quantity)
+    for (const [id, quantity] of wanted) {
+      const product = products.find((p) => p.id === id)!
+      if (product.stock !== null && product.stock < quantity)
+        return fail(`Only ${product.stock} ${product.name} ${product.stock === 1 ? "is" : "are"} left. Please lower the quantity in your cart.`, 409)
+    }
+
     // Next number for today (orders in the recycle bin count too, so an id is never reused). Two orders at
     // the same moment can pick the same number: the unique id makes the second retry with the next one.
     const prefix = `ORD-${day(new Date())}-`
@@ -120,6 +133,14 @@ export async function POST(request: Request) {
         saved = await db.$transaction(async (tx) => {
           const last = await tx.order.findFirst({ where: { id: { startsWith: prefix } }, orderBy: { id: "desc" }, select: { id: true } })
           const next = (Number(last?.id.slice(prefix.length)) || 0) + 1
+          // Take the watches out of stock in the same transaction (only if still enough: two orders can't both
+          // take the last one).
+          for (const [id, quantity] of wanted) {
+            const product = products.find((p) => p.id === id)!
+            if (product.stock === null) continue
+            const { count } = await tx.product.updateMany({ where: { id, stock: { gte: quantity } }, data: { stock: { decrement: quantity } } })
+            if (!count) throw new StockError(product.name)
+          }
           return tx.order.create({
             data: {
               id: `${prefix}${String(next).padStart(3, "0")}`,
@@ -137,6 +158,7 @@ export async function POST(request: Request) {
           })
         })
       } catch (error) {
+        if (error instanceof StockError) return fail(`${error.message} just sold out. Please review your cart.`, 409)
         if (!isUniqueError(error)) throw error
         // Same key placed meanwhile (a parallel retry): return that order.
         const again = await findByKey(key)
@@ -147,7 +169,8 @@ export async function POST(request: Request) {
 
     // The order is saved: email the shop (a mail problem never loses the order).
     const order = toOrder(saved)
-    const emailSent = await sendOrderEmail(order)
+    // Team notification (emailSent) and the customer's confirmation.
+    const emailSent = await sendOrderEmails(order)
     if (emailSent) await db.order.update({ where: { id: order.id }, data: { emailSent: true } }).catch(() => {})
     refreshSite()
     return Response.json({ order: { ...order, emailSent } })

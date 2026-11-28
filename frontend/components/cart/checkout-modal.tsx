@@ -191,7 +191,7 @@ export function CheckoutModal({ open, onOpenChange, lines, total, count, onPlace
           <h3 className="text-xs font-bold tracking-[0.1em] text-kicker uppercase">Your details</h3>
           {input("name", "Full name", { autoComplete: "name", placeholder: "Your full name", maxLength: 120 })}
           <div className="grid gap-4 s:grid-cols-2">
-            {input("phone", "WhatsApp / contact number", { type: "tel", autoComplete: "tel", inputMode: "tel", placeholder: "e.g. 60123456789", maxLength: 30 })}
+            {input("phone", "WhatsApp / contact number", { type: "tel", autoComplete: "tel", inputMode: "tel", placeholder: "e.g. 94771234567", maxLength: 30 })}
             {input("email", "Email address", { type: "email", autoComplete: "email", placeholder: "you@example.com", maxLength: 200 })}
           </div>
           <label className="grid gap-1.5">

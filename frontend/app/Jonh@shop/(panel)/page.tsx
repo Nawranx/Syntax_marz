@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowRight, Banknote, ExternalLink, Film, FolderOpen, Mail, Plus, ShoppingBag, Star, Watch } from "lucide-react"
+import { ArrowRight, Banknote, Film, FolderOpen, Mail, Plus, ShoppingBag, Star, Watch } from "lucide-react"
+import { LiveRefresh } from "@/components/admin/live-refresh"
+import { type Analytics, OverviewCharts } from "@/components/admin/overview-charts"
 import { adminHref } from "@/lib/admin-path"
 import { adminFetch } from "@/lib/backend"
 import { getFreshCatalog, getFreshCatalogData } from "@/lib/catalog"
@@ -22,12 +24,13 @@ type Overview = {
   unread: number
 }
 
-/** Admin overview: totals, latest messages, featured watches and quick actions. */
+/** Admin overview: quick actions, counters, the chart report, latest orders and messages, featured watches. */
 export default async function AdminOverviewPage() {
-  const [catalog, data, overview] = await Promise.all([
+  const [catalog, data, overview, analytics] = await Promise.all([
     getFreshCatalog(),
     getFreshCatalogData(),
     adminFetch<Overview>("/api/admin/overview"),
+    adminFetch<Analytics>("/api/admin/analytics"),
   ])
   const { stats: orderTotals, orders, messages, messageCount, unread } = overview
   const hero = data.hero
@@ -47,7 +50,7 @@ export default async function AdminOverviewPage() {
   ]
 
   return (
-    <div className="grid gap-10">
+    <div className="grid gap-8">
       <div className="flex flex-wrap gap-2">
         <Link href={`${adminHref("products")}?new=1`} className="btn btn-filled btn-dark gap-2 text-xs [&_svg]:size-4">
           <Plus strokeWidth={2} />
@@ -57,31 +60,37 @@ export default async function AdminOverviewPage() {
           <Film strokeWidth={1.5} />
           Manage media
         </Link>
-        <Link href="/" target="_blank" className="btn btn-filled btn-light gap-2 text-xs [&_svg]:size-4">
-          <ExternalLink strokeWidth={1.5} />
-          View site
-        </Link>
       </div>
 
-      <ul className="grid grid-cols-1 gap-4 xs:grid-cols-2 l:grid-cols-4">
+      {/* At a glance: compact counters (each opens its page) */}
+      <ul className="grid grid-cols-2 gap-3 s:grid-cols-3 l:grid-cols-4 xl:grid-cols-7">
         {stats.map(({ label, value, note, href, icon: Icon, highlight }) => (
           <li key={label}>
             <Link
               href={href}
-              className={`group flex h-full flex-col gap-3 rounded-2xl p-5 ring-1 transition-shadow hover:shadow-[0_18px_40px_-22px_rgb(26_10_14/0.45)] ${highlight ? "bg-ink text-blush ring-ink" : "bg-white ring-grey/40"}`}
+              title={note}
+              className={`group flex h-full items-center gap-3 rounded-2xl p-3.5 ring-1 transition-shadow hover:shadow-[0_18px_40px_-22px_rgb(26_10_14/0.45)] ${highlight ? "bg-ink text-blush ring-ink" : "bg-white ring-grey/40"}`}
             >
-              <span className={`grid size-10 place-items-center rounded-full [&_svg]:size-5 ${highlight ? "bg-rose-gold text-ink" : "bg-surface text-bordeaux"}`}>
+              <span className={`grid size-9 shrink-0 place-items-center rounded-full [&_svg]:size-[1.1rem] ${highlight ? "bg-rose-gold text-ink" : "bg-another-light-grey text-bordeaux"}`}>
                 <Icon strokeWidth={1.5} />
               </span>
-              <span className="font-[family-name:var(--font-display)] text-4xl leading-none font-medium">{value}</span>
-              <span>
-                <span className="block text-sm font-bold">{label}</span>
-                <span className={`line-clamp-1 text-xs ${highlight ? "text-blush/70" : "text-dark-grey"}`}>{note}</span>
+              <span className="min-w-0">
+                <span className="block truncate text-xl leading-none font-semibold tabular-nums">{value}</span>
+                <span className={`mt-1 block truncate text-xs ${highlight ? "text-blush/80" : "text-dark-grey"}`}>{label}</span>
               </span>
             </Link>
           </li>
         ))}
       </ul>
+
+      {/* Report: charts from the database, refreshed live */}
+      <section>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-[family-name:var(--font-display)] text-[1.65rem] font-medium">Shop report</h2>
+          <LiveRefresh />
+        </div>
+        <OverviewCharts data={analytics} ordersHref={`${adminHref("orders")}?status=all`} productsHref={adminHref("products")} />
+      </section>
 
       <section>
         <div className="mb-4 flex items-end justify-between">

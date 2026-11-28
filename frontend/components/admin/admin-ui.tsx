@@ -67,7 +67,10 @@ export function IconButton({ label, onClick, children, danger }: { label: string
   )
 }
 
-/** "Are you sure?" pop-up for deleting (or moving to the recycle bin). */
+/**
+ * "Are you sure?" pop-up for deleting (or moving to the recycle bin): the button works only after ticking
+ * "Yes, I'm sure".
+ */
 export function ConfirmDelete({
   open,
   onOpenChange,
@@ -76,7 +79,10 @@ export function ConfirmDelete({
   onConfirm,
   confirmLabel = "Delete",
   busyLabel = "Deleting…",
+  typeToConfirm,
 }: {
+  /** Also make the person type this text (for deleting something big, like a collection with products). */
+  typeToConfirm?: string
   confirmLabel?: string
   busyLabel?: string
   open: boolean
@@ -87,6 +93,18 @@ export function ConfirmDelete({
 }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
+  const [sure, setSure] = useState(false)
+  const [typed, setTyped] = useState("")
+  // Untick (and clear) every time it opens.
+  const [wasOpen, setWasOpen] = useState(open)
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    if (open) {
+      setSure(false)
+      setTyped("")
+    }
+  }
+  const typedOk = !typeToConfirm || typed.trim().toLowerCase() === typeToConfirm.trim().toLowerCase()
   return (
     <AdminModal
       open={open}
@@ -103,7 +121,7 @@ export function ConfirmDelete({
           </button>
           <button
             type="button"
-            disabled={busy}
+            disabled={busy || !sure || !typedOk}
             onClick={async () => {
               setBusy(true)
               setError("")
@@ -116,7 +134,7 @@ export function ConfirmDelete({
                 setBusy(false)
               }
             }}
-            className="btn btn-filled text-xs text-white [--container:#a3242f] disabled:opacity-60"
+            className="btn btn-filled text-xs text-white [--container:#a3242f] disabled:cursor-not-allowed disabled:opacity-45"
           >
             {busy ? busyLabel : confirmLabel}
           </button>
@@ -124,6 +142,18 @@ export function ConfirmDelete({
       }
     >
       <div className="text-sm text-dark-grey">{text}</div>
+      <label className="mt-4 flex cursor-pointer items-center gap-3 rounded-xl bg-[#fafafa] px-4 py-3 text-sm font-bold ring-1 ring-grey/40">
+        <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} className="size-4 accent-[#a3242f]" />
+        Yes, I&apos;m sure
+      </label>
+      {typeToConfirm && (
+        <label className="mt-3 grid gap-1.5 text-sm">
+          <span>
+            Type <strong className="text-light-black">{typeToConfirm}</strong> to confirm
+          </span>
+          <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" spellCheck={false} className="field" placeholder={typeToConfirm} />
+        </label>
+      )}
       {error && <p className="mt-3 rounded-lg bg-[#a3242f]/10 px-3 py-2 text-sm text-[#7d1a23]">{error}</p>}
     </AdminModal>
   )

@@ -5,7 +5,7 @@ import { type Watch, watchPath } from "@/lib/watches"
 import { cn } from "@/lib/utils"
 import { FavouriteButton } from "./favourite-button"
 import { AddToCart } from "@/components/cart/add-to-cart"
-import { formatPrice } from "@/lib/money"
+import { DiscountBadge, PriceTag, StockNote } from "./price-tag"
 import { ProductCarousel } from "./product-carousel"
 
 /**
@@ -18,7 +18,8 @@ export function WatchCard({ watch, className, priority }: { watch: Watch; classN
   return (
     <SpotlightCard className={cn("h-full", className)}>
       <article className="flex h-full flex-col overflow-hidden rounded-xl bg-white ring-1 ring-grey/40">
-        <div className="p-2">
+        <div className="relative p-2">
+          <DiscountBadge percent={watch.discountPercent} className="absolute start-4 top-4 z-10 px-2.5 py-1 text-xs shadow-sm" />
           <ProductCarousel variant="card" name={watch.name} images={watch.images} href={href} priority={priority} />
         </div>
         <div className="flex flex-1 flex-col border-t border-grey/30 px-3.5 pt-3 pb-3.5 m:px-4 m:pb-4">
@@ -28,7 +29,10 @@ export function WatchCard({ watch, className, priority }: { watch: Watch; classN
               {watch.name}
             </span>
             <span className="legend100 mt-1 line-clamp-2 block min-h-[2.75em] text-dark-grey">{watch.tagline}</span>
-            <span className="mt-2 block text-base font-bold text-light-black">{watch.price ? formatPrice(watch.price) : "Price on request"}</span>
+            <span className="mt-2 flex min-h-6 flex-wrap items-center justify-between gap-x-2">
+              <PriceTag watch={watch} />
+              <StockNote watch={watch} />
+            </span>
           </Link>
           <div className="relative z-20 mt-3 flex items-center gap-2">
             <AddToCart watch={watch} variant="secondary" className="min-w-0 flex-1 [&_.btn]:text-[0.6875rem] [&_.btn]:tracking-[0.06em] [&_.btn]:[--gap:0.375rem] [&_.btn]:[--padding:0.75rem] [&_svg]:size-3.5" />

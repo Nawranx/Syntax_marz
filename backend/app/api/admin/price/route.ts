@@ -1,18 +1,19 @@
 import { denyUnlessAdmin } from "@/lib/admin-auth"
 import { fail, refreshSite } from "@/lib/admin-api"
 import { db } from "@/lib/db"
-import { roundMoney } from "@/lib/money"
+import { parsePricing } from "@/lib/pricing"
 
-const MAX_PRICE = 1_000_000
-
-/** Set a product's price: { slug, price } (0 or empty removes it: "Price on request"). */
+/**
+ * Price and stock of a product: { slug, showPrice, price, salePrice, stock }. Show price off hides the price
+ * (ordered by asking on WhatsApp); a discount price lower than the price shows as "-N%"; empty stock = not tracked.
+ */
 export async function PATCH(request: Request) {
   const denied = await denyUnlessAdmin()
   if (denied) return denied
-  const { slug = "", price } = (await request.json().catch(() => ({}))) as { slug?: string; price?: number | string | null }
-  const value = price === null || price === "" || price === undefined ? 0 : Number(price)
-  if (!Number.isFinite(value) || value < 0 || value > MAX_PRICE) return fail("Enter a price between 0 and 1,000,000.")
-  const { count } = await db.product.updateMany({ where: { slug, deletedAt: null }, data: { price: value > 0 ? roundMoney(value) : null } })
+  const body = (await request.json().catch(() => ({}))) as { slug?: string; showPrice?: boolean; price?: unknown; salePrice?: unknown; stock?: unknown }
+  const { data, errors } = parsePricing(body)
+  if (!data) return Response.json({ error: "Please check the highlighted fields.", errors }, { status: 400 })
+  const { count } = await db.product.updateMany({ where: { slug: body.slug ?? "", deletedAt: null }, data })
   if (!count) return fail("Unknown product.", 404)
   refreshSite()
   return Response.json({ ok: true })

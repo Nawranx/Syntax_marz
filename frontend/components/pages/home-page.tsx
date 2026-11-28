@@ -6,7 +6,8 @@ import { ROUTES } from "@/lib/site"
 import { heroVideo } from "@/lib/videos"
 import { type Watch, watchPath } from "@/lib/watches"
 
-const MAX_FEATURED = 6
+/** Hero (Featured): the admin features at most 3 products, shown as one row of cards. */
+const MAX_FEATURED = 3
 const BANNER = ["resident-classic", "marz-orient", "resident-edge", "kd-dadz-onyx", "resident-icon"]
 
 /**
@@ -19,7 +20,7 @@ export async function HomePage() {
   const heroWatch = featured[0] ?? catalog.watches[0]
   const video = await heroVideo()
 
-  const cards: HeroRollerItem[] = (featured.length > 1 ? featured.slice(1) : featured).slice(0, MAX_FEATURED).map((watch) => ({
+  const cards: HeroRollerItem[] = featured.slice(0, MAX_FEATURED).map((watch) => ({
     id: watch.slug,
     href: watchPath(watch.slug),
     kicker: watch.kicker,

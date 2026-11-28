@@ -166,16 +166,16 @@ export async function Footer() {
       <div className="relative w-full pb-[calc(900/780*100vw)] [clip-path:inset(0)] m:pb-[calc(675/2880*100vw)]">
         <aside
           aria-label="The Marz collection"
-          className="dark-theme fixed bottom-0 grid h-[calc(900/780*100vw)] w-screen place-items-center bg-accent text-center m:h-[calc(675/2880*100vw)]"
+          className="light-theme fixed bottom-0 grid h-[calc(900/780*100vw)] w-screen place-items-center border-t border-ink/[0.08] bg-white text-center m:h-[calc(675/2880*100vw)]"
         >
           <div className="full-grid">
             <div className="col-[main] grid justify-items-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={BRAND.logos.onDark.src} alt="" width={BRAND.logos.onDark.width} height={BRAND.logos.onDark.height} className="mb-[clamp(1rem,2vw,1.75rem)] h-[clamp(3.5rem,5vw,5rem)] w-auto" />
+              <img src={BRAND.logos.onLight.src} alt="" width={BRAND.logos.onLight.width} height={BRAND.logos.onLight.height} className="mb-[clamp(1rem,2vw,1.75rem)] h-[clamp(3.5rem,5vw,5rem)] w-auto" />
               <p className="headline50 mb-2.5">Every style, every day</p>
               <Link
                 href={COLLECTION}
-                className="legend100 inline-flex items-center gap-2 font-bold transition-colors duration-300 hover:text-rose-gold [&_svg]:transition-transform [&_svg]:duration-300 hover:[&_svg]:translate-x-1 [&_svg]:size-3 s:[&_svg]:size-3.5"
+                className="legend100 inline-flex items-center gap-2 font-bold text-accent transition-colors duration-300 hover:text-bordeaux [&_svg]:transition-transform [&_svg]:duration-300 hover:[&_svg]:translate-x-1 [&_svg]:size-3 s:[&_svg]:size-3.5"
               >
                 Discover the collection
                 <Icon type="arrowRight" />

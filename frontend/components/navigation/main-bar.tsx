@@ -12,8 +12,8 @@ import { BRAND } from "@/brand/brand"
 import { useNav } from "./nav-context"
 
 const toolClass =
-  "pointer-events-auto relative flex min-w-10 items-center justify-center gap-[0.5em] px-2 py-[0.8rem] legend100 font-normal text-blush transition-colors duration-300 hover:text-rose-gold focus-visible:text-rose-gold [&_svg]:size-5 [&_svg]:transition-transform [&_svg]:duration-300 hover:[&_svg]:-translate-y-0.5 m:[&_svg]:size-[1.35rem] " +
-  "after:absolute after:inset-x-2 after:bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-rose-gold after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100 focus-visible:after:scale-x-100"
+  "pointer-events-auto relative flex min-w-10 items-center justify-center gap-[0.5em] px-2 py-[0.8rem] legend100 font-normal text-light-black transition-colors duration-300 hover:text-bordeaux focus-visible:text-bordeaux [&_svg]:size-5 [&_svg]:transition-transform [&_svg]:duration-300 hover:[&_svg]:-translate-y-0.5 m:[&_svg]:size-[1.35rem] " +
+  "after:absolute after:inset-x-2 after:bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-bordeaux after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100 focus-visible:after:scale-x-100"
 
 function Burger({ open }: { open: boolean }) {
   const transition = { duration: 0.3, ease: [0.25, 1, 0.5, 1] as const }
@@ -56,10 +56,10 @@ function HomeLogoLink({ className }: { className?: string }) {
     <Link href="/" aria-label="Marz - Go to home page" className={className} onClick={goHome}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={BRAND.logos.horizontalOnDark.src}
+        src={BRAND.logos.horizontalOnLight.src}
         alt=""
-        width={BRAND.logos.horizontalOnDark.width}
-        height={BRAND.logos.horizontalOnDark.height}
+        width={BRAND.logos.horizontalOnLight.width}
+        height={BRAND.logos.horizontalOnLight.height}
         className="h-7 w-auto object-contain m:h-8"
       />
     </Link>
@@ -78,7 +78,7 @@ export function MainBar() {
     <header
       data-main-bar
       className={cn(
-        "nav-main-bar sticky top-0 z-[9995] grid h-[var(--nav-main-bar-height)] w-full bg-ink text-blush transition-transform duration-300 ease-out",
+        "nav-main-bar sticky top-0 z-[9995] grid h-[var(--nav-main-bar-height)] w-full border-b border-ink/[0.08] bg-white text-light-black transition-transform duration-300 ease-out",
         "*:col-start-1 *:row-start-1",
         !nav.pinned && !anyOpen && "-translate-y-full",
       )}
@@ -127,7 +127,7 @@ export function MainBar() {
               className={cn(toolClass, "m:pe-1")}
               tabIndex={anyOpen ? -1 : undefined}
             >
-              <BrandIcon type="heart" filled={list.length > 0} className={cn(list.length && "text-rose-gold")} />
+              <BrandIcon type="heart" filled={list.length > 0} className={cn(list.length && "text-bordeaux")} />
               <span className="visually-hidden">Wishlist</span>
               {list.length > 0 && (
                 <span className="absolute end-0 top-[0.35rem] min-w-3.5 rounded-full bg-rose-gold px-1 text-center text-[0.625rem] leading-[0.875rem] font-bold text-ink">
@@ -141,7 +141,7 @@ export function MainBar() {
               className={cn(toolClass, "m:pe-1")}
               tabIndex={anyOpen ? -1 : undefined}
             >
-              <BrandIcon type="bag" className={cn(cartCount > 0 && "text-rose-gold")} />
+              <BrandIcon type="bag" className={cn(cartCount > 0 && "text-bordeaux")} />
               <span className="visually-hidden">Cart</span>
               {cartCount > 0 && (
                 <span

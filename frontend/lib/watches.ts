@@ -48,8 +48,16 @@ export type Watch = WatchCopy & {
   featured: boolean
   /** Added in the admin (editable and deletable there); built-in models come from the photo manifest. */
   custom?: boolean
-  /** Price in the shop currency, set in the admin. Without one the watch shows "Price on request". */
+  /** What a customer pays (the discount price when there is one). None: price hidden, ordered on WhatsApp. */
   price?: number
+  /** Price before the discount, when discounted. */
+  originalPrice?: number
+  /** "-N%" discount (0 or none without one). */
+  discountPercent?: number
+  /** Watches in stock; null or none = not tracked; 0 = out of stock. */
+  stock?: number | null
+  /** Price settings as entered in the admin. */
+  pricing?: { showPrice: boolean; price: number | null; salePrice: number | null }
 }
 
 /** Display copy per model, in menu order. Models in the manifest without copy still appear, with generic text. */

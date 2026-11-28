@@ -28,7 +28,7 @@ export async function PATCH(request: Request) {
       let value = String(body[field] ?? "").trim().slice(0, max)
       if (field === "whatsapp" && value) {
         value = value.replace(/\D/g, "")
-        if (value.length < 8 || value.length > 15) errors.whatsapp = "Use the full number with country code, e.g. 60123456789."
+        if (value.length < 8 || value.length > 15) errors.whatsapp = "Use the full number with country code, e.g. 94771234567."
       }
       if (field === "email" && value && !EMAIL.test(value)) errors.email = "Enter a valid email address."
       if (LINK_FIELDS.includes(field) && value) {

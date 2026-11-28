@@ -28,7 +28,7 @@ function Card({ card }: { card: FurtherCard }) {
         href={card.href}
         className={cn(
           "flex h-full flex-col overflow-hidden rounded-xl",
-          card.dark ? "dark-theme bg-ink" : "bg-surface text-light-black",
+          card.dark ? "bg-white text-light-black ring-1 ring-grey/40" : "bg-surface text-light-black",
         )}
       >
         {card.image && (

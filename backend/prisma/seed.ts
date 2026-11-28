@@ -136,7 +136,7 @@ You can ask us to see, correct or delete the personal details we hold about you.
 Submitting an order on this website is a request to buy. Your order is confirmed once we have agreed the details, payment and delivery with you on WhatsApp.
 
 ## Prices
-Prices are shown in Malaysian ringgit (RM). Watches marked "Price on request" can be ordered by asking us on WhatsApp. We may correct a price that is shown in error before your order is confirmed.
+Prices are shown in Sri Lankan rupees (Rs). Watches marked "Price on request" can be ordered by asking us on WhatsApp. We may correct a price that is shown in error before your order is confirmed.
 
 ## Colours and photos
 We show each colour as accurately as we can. The colour on your screen may differ slightly from the watch itself.

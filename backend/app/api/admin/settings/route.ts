@@ -1,6 +1,8 @@
 import { currentUser, hashPassword, passwordMatches, startSession } from "@/lib/admin-auth"
 import { fail } from "@/lib/admin-api"
 import { db } from "@/lib/db"
+import { sendPasswordChanged } from "@/lib/mailer"
+import { checkPassword } from "@/lib/password-health"
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MIN_PASSWORD = 8
@@ -51,5 +53,7 @@ export async function POST(request: Request) {
   }
   const updated = await db.admin.update({ where: { id: account.id }, data: hashPassword(newPassword) })
   await startSession(updated)
-  return Response.json({ ok: true })
+  const health = await checkPassword(updated, newPassword, { afterChange: true }).catch(() => ({ weak: false, leaked: false }))
+  await sendPasswordChanged(updated.email, updated.name)
+  return Response.json({ ok: true, warnings: health })
 }

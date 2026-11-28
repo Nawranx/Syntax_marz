@@ -16,7 +16,7 @@ const SHOP: FieldDef[] = [
     key: "whatsapp",
     label: "WhatsApp number",
     icon: <IconBrandWhatsapp stroke={1.5} />,
-    placeholder: "60123456789",
+    placeholder: "94771234567",
     hint: "Country code and number, digits only. Every WhatsApp button on the site (orders, chat, checkout) uses it.",
     type: "tel",
   },

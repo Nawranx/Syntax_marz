@@ -3,13 +3,15 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { ImagePlus, Plus, X } from "lucide-react"
 import type { Collection } from "@/lib/catalog-shared"
-import { CURRENCY } from "@/lib/money"
 import { cn } from "@/lib/utils"
 import type { Watch } from "@/lib/watches"
 import { AdminModal } from "./admin-modal"
 import { adminRequest, ErrorNote, Switch } from "./admin-ui"
+import { type PricingValue, PricingFields, pricingErrors, pricingFrom } from "./pricing-fields"
 import { uploadDirect } from "./direct-upload"
 
+/** The product page needs at least 4 photos (cover, gallery, craft section with photo 4, colours); up to 6. */
+const MIN_PHOTOS = 4
 const MAX_PHOTOS = 6
 const NEW = "__new__"
 
@@ -25,7 +27,7 @@ type Props = {
 
 /**
  * Add or edit a product: choose a collection (or create one here), title, short description, description,
- * up to six photos from this device, and whether it is featured on the home page and menu.
+ * up to six photos (one per colour, each named), the product page text, and whether it is in the Hero (Featured).
  */
 export function ProductFormModal({ open, onOpenChange, collections, product, defaultCollection, onSaved }: Props) {
   const [list, setList] = useState(collections)
@@ -35,6 +37,10 @@ export function ProductFormModal({ open, onOpenChange, collections, product, def
   const [keep, setKeep] = useState<string[]>([])
   const [photos, setPhotos] = useState<File[]>([])
   const [featured, setFeatured] = useState(false)
+  const [pricing, setPricing] = useState<PricingValue>(pricingFrom())
+  const [pricingErrs, setPricingErrs] = useState<Record<string, string>>({})
+  /** Colour name per photo, keyed by the photo's URL (kept photos) or preview URL (new photos). */
+  const [colourNames, setColourNames] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
   const [step, setStep] = useState("")
   const [error, setError] = useState("")
@@ -54,6 +60,9 @@ export function ProductFormModal({ open, onOpenChange, collections, product, def
       setKeep(product?.images ?? [])
       setPhotos([])
       setFeatured(product?.featured ?? false)
+      setPricing(pricingFrom(product?.pricing, product?.stock))
+      setPricingErrs({})
+      setColourNames(Object.fromEntries((product?.images ?? []).map((src, i) => [src, product?.colours[i]?.startsWith("Photo ") ? "" : (product?.colours[i] ?? "")])))
       setError("")
     }
   }
@@ -91,11 +100,19 @@ export function ProductFormModal({ open, onOpenChange, collections, product, def
     const form = formRef.current
     if (!form || !form.reportValidity()) return
     if (collection === NEW) return setError("Create the new collection first, or choose an existing one.")
-    if (!total) return setError("Add at least one photo.")
+    if (total < MIN_PHOTOS) return setError(`Add at least ${MIN_PHOTOS} photos (one per colour). The product page uses photo 1 as the cover and photo 4 in the craft section.`)
+    const errs = pricingErrors(pricing)
+    setPricingErrs(errs)
+    if (Object.keys(errs).length) return setError("Check the price and stock.")
     const data = new FormData(form)
+    data.set("showPrice", pricing.showPrice ? "on" : "off")
+    data.set("price", pricing.price)
+    data.set("salePrice", pricing.salePrice)
+    data.set("stock", pricing.stock)
     data.set("collection", collection)
     if (featured) data.set("featured", "on")
     keep.forEach((src) => data.append("keep", src))
+    data.set("colours", JSON.stringify([...keep.map((src) => colourNames[src] ?? ""), ...previews.map((p) => colourNames[p.url] ?? "")]))
     setBusy(true)
     setError("")
     try {
@@ -193,21 +210,10 @@ export function ProductFormModal({ open, onOpenChange, collections, product, def
             <input name="tagline" required defaultValue={product?.tagline} className="field" placeholder="e.g. Sunray dial, steel bracelet" maxLength={160} />
           </label>
         </div>
-        <label className="grid gap-1.5 s:max-w-xs">
-          <span className="text-sm font-bold">Price ({CURRENCY})</span>
-          <input
-            name="price"
-            type="number"
-            inputMode="decimal"
-            min="0"
-            max="1000000"
-            step="0.01"
-            defaultValue={product?.price ?? ""}
-            className="field"
-            placeholder="e.g. 299"
-          />
-          <span className="text-xs text-dark-grey">Leave empty to show “Price on request” (it can’t be added to the cart).</span>
-        </label>
+        <fieldset className="grid gap-3">
+          <legend className="mb-2 text-sm font-bold">Price and stock</legend>
+          <PricingFields value={pricing} onChange={setPricing} errors={pricingErrs} />
+        </fieldset>
         <label className="grid gap-1.5">
           <span className="text-sm font-bold">Description</span>
           <textarea name="description" required rows={4} defaultValue={product?.description} className="field resize-y py-3" placeholder="Describe the case, dial, bracelet and movement." maxLength={2000} />
@@ -218,15 +224,29 @@ export function ProductFormModal({ open, onOpenChange, collections, product, def
           <div className="flex items-baseline justify-between">
             <span className="text-sm font-bold">Photos</span>
             <span className="text-xs text-dark-grey">
-              {total} of {MAX_PHOTOS} · the first photo is the main one
+              {total} of {MIN_PHOTOS}–{MAX_PHOTOS} · photo 1 is the cover, photo 4 the craft section
             </span>
           </div>
           <div className="grid grid-cols-3 gap-3 s:grid-cols-4 m:grid-cols-6">
-            {keep.map((src) => (
-              <Thumb key={src} src={src} onRemove={() => setKeep((k) => k.filter((s) => s !== src))} />
+            {keep.map((src, i) => (
+              <Thumb
+                key={src}
+                src={src}
+                main={i === 0}
+                colour={colourNames[src] ?? ""}
+                onColour={(name) => setColourNames((c) => ({ ...c, [src]: name }))}
+                onRemove={() => setKeep((k) => k.filter((s) => s !== src))}
+              />
             ))}
-            {previews.map((p) => (
-              <Thumb key={p.url} src={p.url} onRemove={() => setPhotos((list) => list.filter((f) => f !== p.file))} />
+            {previews.map((p, i) => (
+              <Thumb
+                key={p.url}
+                src={p.url}
+                main={keep.length === 0 && i === 0}
+                colour={colourNames[p.url] ?? ""}
+                onColour={(name) => setColourNames((c) => ({ ...c, [p.url]: name }))}
+                onRemove={() => setPhotos((list) => list.filter((f) => f !== p.file))}
+              />
             ))}
             {total < MAX_PHOTOS && (
               <button
@@ -247,16 +267,59 @@ export function ProductFormModal({ open, onOpenChange, collections, product, def
             )}
           </div>
           <input ref={fileInput} type="file" accept="image/*" multiple hidden onChange={(e) => addFiles(e.target.files)} />
-          <p className="text-xs text-dark-grey">JPG, PNG, WebP or AVIF, up to 10 MB each. Photos on a plain white background look best.</p>
+          <p className="text-xs text-dark-grey">
+            JPG, PNG, WebP or AVIF, up to 10 MB each. One photo per colour: name each colour under its photo (shown on the product page and in the
+            cart). Photos on a plain white background look best.
+          </p>
         </div>
 
-        {/* 4. Featured */}
+        {/* 4. Product page: the same sections every watch page has */}
+        <fieldset className="grid gap-4 rounded-xl p-4 ring-1 ring-grey/40">
+          <legend className="px-1 text-sm font-bold">Product page</legend>
+          <p className="-mt-2 text-xs text-dark-grey">
+            The text of the watch&apos;s own page, in the same sections as every Marz watch. Leave a field empty to use the short description
+            and description above.
+          </p>
+          <div className="grid gap-4 m:grid-cols-2">
+            <label className="grid gap-1.5">
+              <span className="text-xs font-bold">Headline (large title under the cover photo)</span>
+              <input name="headline" defaultValue={product?.story.headline} maxLength={120} className="field" placeholder="e.g. Bold by design" />
+            </label>
+            <label className="grid gap-1.5">
+              <span className="text-xs font-bold">Model card line (under the name)</span>
+              <input name="spec" defaultValue={product?.story.spec} maxLength={160} className="field" placeholder="e.g. Steel case, sunray dial, date" />
+            </label>
+          </div>
+          <label className="grid gap-1.5">
+            <span className="text-xs font-bold">Opening line (bold, next to the headline)</span>
+            <input name="intro" defaultValue={product?.story.intro} maxLength={300} className="field" placeholder="e.g. Polished steel, framed in black." />
+          </label>
+          <label className="grid gap-1.5">
+            <span className="text-xs font-bold">Story (paragraph after the opening line)</span>
+            <textarea name="story" defaultValue={product?.story.story} rows={3} maxLength={2000} className="field resize-y py-3" />
+          </label>
+          <div className="grid gap-4 m:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+            <label className="grid gap-1.5">
+              <span className="text-xs font-bold">Craft section title</span>
+              <input name="craftHeading" defaultValue={product?.story.craft.heading} maxLength={120} className="field" placeholder="e.g. Built around the details" />
+            </label>
+            <label className="grid gap-1.5">
+              <span className="text-xs font-bold">Craft section text</span>
+              <textarea name="craftText" defaultValue={product?.story.craft.text} rows={3} maxLength={1200} className="field resize-y py-3" />
+            </label>
+          </div>
+        </fieldset>
+
+        {/* 5. Hero (Featured) */}
         <div className="flex items-center justify-between gap-4 rounded-xl bg-surface px-4 py-3 ring-1 ring-grey/40">
           <div>
-            <p className="text-sm font-bold">Allow featured</p>
-            <p className="text-xs text-dark-grey">Show this product in the home page and menu “Featured”.</p>
+            <p className="text-sm font-bold">Hero (Featured)</p>
+            <p className="text-xs text-dark-grey">
+              Show this watch in the home page Hero and the menu. Up to 3 watches: turning it on when 3 are featured replaces the one
+              featured longest ago.
+            </p>
           </div>
-          <Switch checked={featured} onChange={setFeatured} label="Allow featured" />
+          <Switch checked={featured} onChange={setFeatured} label="Hero (Featured)" />
         </div>
 
         <ErrorNote>{error}</ErrorNote>
@@ -265,19 +328,30 @@ export function ProductFormModal({ open, onOpenChange, collections, product, def
   )
 }
 
-function Thumb({ src, onRemove }: { src: string; onRemove: () => void }) {
+function Thumb({ src, main, colour, onColour, onRemove }: { src: string; main?: boolean; colour: string; onColour: (name: string) => void; onRemove: () => void }) {
   return (
-    <div className="group relative aspect-square overflow-hidden rounded-xl bg-surface ring-1 ring-grey/40">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt="" className="product-photo size-full object-contain p-1.5" />
-      <button
-        type="button"
-        aria-label="Remove photo"
-        onClick={onRemove}
-        className="absolute end-1.5 top-1.5 grid size-7 place-items-center rounded-full bg-ink/80 text-blush opacity-100 transition-opacity hover:bg-[#a3242f] m:opacity-0 m:group-hover:opacity-100 [&_svg]:size-3.5"
-      >
-        <X strokeWidth={2} />
-      </button>
+    <div className="grid gap-1.5">
+      <div className="group relative aspect-square overflow-hidden rounded-xl bg-surface ring-1 ring-grey/40">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt="" className="product-photo size-full object-contain p-1.5" />
+        {main && <span className="absolute start-1.5 top-1.5 rounded-full bg-ink px-1.5 py-px text-[0.5625rem] font-bold tracking-[0.06em] text-rose-gold uppercase">Main</span>}
+        <button
+          type="button"
+          aria-label="Remove photo"
+          onClick={onRemove}
+          className="absolute end-1.5 top-1.5 grid size-7 place-items-center rounded-full bg-ink/80 text-blush opacity-100 transition-opacity hover:bg-[#a3242f] m:opacity-0 m:group-hover:opacity-100 [&_svg]:size-3.5"
+        >
+          <X strokeWidth={2} />
+        </button>
+      </div>
+      <input
+        value={colour}
+        onChange={(e) => onColour(e.target.value)}
+        maxLength={60}
+        aria-label="Colour name"
+        placeholder="Colour"
+        className="h-8 w-full rounded-md border border-ink/15 bg-white px-2 text-xs outline-none focus:border-bordeaux"
+      />
     </div>
   )
 }

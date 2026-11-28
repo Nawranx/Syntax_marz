@@ -1,11 +1,10 @@
 "use client"
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react"
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import {
-  ChevronDown,
-  ExternalLink,
+  House,
   Contact as ContactIcon,
   Film,
   HelpCircle,
@@ -25,6 +24,7 @@ import {
 import { BRAND } from "@/brand/brand"
 import { ADMIN_PATH, adminHref } from "@/lib/admin-path"
 import type { OrderStatus } from "@/lib/shop-types"
+import { PasswordWarning } from "./password-warning"
 import { cn } from "@/lib/utils"
 
 const COLLAPSED_KEY = "marz-admin-sidebar"
@@ -105,8 +105,9 @@ type Props = {
   orders: Record<OrderStatus, number>
   /** Items in the recycle bin. */
   binned: number
-  /** The signed-in admin's name (Settings). */
+  /** The signed-in person's name and email (Settings). */
   name: string
+  email: string
   children: ReactNode
 }
 
@@ -115,7 +116,7 @@ type Props = {
  * to icons with the button next to the logo or Ctrl+B, remembered on this device; a drawer on phones) and the
  * work area with a large page title and the account menu.
  */
-export function AdminShell({ role, unread, orders, binned, name, children }: Props) {
+export function AdminShell({ role, unread, orders, binned, name, email, children }: Props) {
   const pathname = decodeURIComponent(usePathname())
   const status = useSearchParams().get("status")
   const router = useRouter()
@@ -258,26 +259,6 @@ export function AdminShell({ role, unread, orders, binned, name, children }: Pro
           ))}
         </div>
 
-        <div className="space-y-0.5 border-t border-plum-grey/10 p-3">
-          <Link
-            href="/"
-            target="_blank"
-            title={slim ? "View site" : undefined}
-            className={cn("flex h-10 items-center gap-3 rounded-xl text-[0.875rem] text-plum-grey transition-colors hover:bg-ink/[0.04] hover:text-light-black", slim ? "justify-center" : "px-3")}
-          >
-            <ExternalLink className="size-[1.1rem] shrink-0 text-dark-grey" strokeWidth={1.5} />
-            {!slim && "View site"}
-          </Link>
-          <button
-            type="button"
-            onClick={signOut}
-            title={slim ? "Sign out" : undefined}
-            className={cn("flex h-10 w-full items-center gap-3 rounded-xl text-[0.875rem] text-plum-grey transition-colors hover:bg-[#a3242f]/8 hover:text-[#8f1f2a]", slim ? "justify-center" : "px-3")}
-          >
-            <LogOut className="size-[1.1rem] shrink-0" strokeWidth={1.5} />
-            {!slim && "Sign out"}
-          </button>
-        </div>
       </nav>
     )
   }
@@ -328,68 +309,46 @@ export function AdminShell({ role, unread, orders, binned, name, children }: Pro
               </h1>
               {current && <p className="mt-0.5 hidden text-sm text-dark-grey s:block">{current.description}</p>}
             </div>
-            <AccountMenu name={name} role={role} onSignOut={signOut} />
+            <AccountBar name={name} email={email} role={role} onSignOut={signOut} />
           </header>
           <main className="flex-1 px-4 pt-4 pb-8 m:px-8">{children}</main>
+          <PasswordWarning />
         </div>
       </div>
     </div>
   )
 }
 
-/** Account pill at the top right: name, with Settings, View site and Sign out. */
-function AccountMenu({ name, role, onSignOut }: { name: string; role: "ADMIN" | "STAFF"; onSignOut: () => void }) {
-  const [open, setOpen] = useState(false)
-  const box = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!open) return
-    const close = (e: MouseEvent | KeyboardEvent) => {
-      if (e instanceof KeyboardEvent ? e.key === "Escape" : !box.current?.contains(e.target as Node)) setOpen(false)
-    }
-    document.addEventListener("mousedown", close)
-    document.addEventListener("keydown", close)
-    return () => {
-      document.removeEventListener("mousedown", close)
-      document.removeEventListener("keydown", close)
-    }
-  }, [open])
-
-  const item = "flex h-10 w-full items-center gap-2.5 rounded-lg px-3 text-sm text-plum-grey transition-colors hover:bg-ink/[0.05] hover:text-light-black [&_svg]:size-4"
+/**
+ * Top right, side by side: who is signed in (name and role, with a green "signed in" dot; email on hover),
+ * then Settings, Back to website (the shop's home page) and Sign out. On narrow screens the buttons show their icons only.
+ */
+function AccountBar({ name, email, role, onSignOut }: { name: string; email: string; role: "ADMIN" | "STAFF"; onSignOut: () => void }) {
+  const pathname = decodeURIComponent(usePathname())
+  const onSettings = pathname.startsWith(adminHref("settings"))
+  const button =
+    "flex h-10 items-center gap-2 rounded-full bg-white px-3 text-sm font-medium text-plum-grey shadow-[0_1px_2px_rgb(26_10_14/0.06)] ring-1 ring-plum-grey/15 transition-colors hover:text-bordeaux l:px-4 [&_svg]:size-4"
   return (
-    <div ref={box} className="relative shrink-0">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        aria-haspopup="menu"
-        className="flex h-10 items-center gap-2 rounded-full bg-white ps-1 pe-2.5 shadow-[0_1px_2px_rgb(26_10_14/0.06)] ring-1 ring-plum-grey/15 transition-shadow hover:shadow-md s:pe-3.5"
-      >
-        <span className="grid size-8 place-items-center rounded-full bg-ink font-[family-name:var(--font-display)] text-base text-rose-gold">
-          {name.slice(0, 1).toUpperCase()}
-        </span>
-        <span className="hidden text-start leading-tight s:block">
-          <span className="block text-sm font-medium">{name}</span>
+    <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+      <div title={`Signed in as ${email}`} className="flex h-10 items-center gap-2 pe-1 ps-1 leading-tight">
+        <span className="size-2 shrink-0 rounded-full bg-[#2f9e5b]" aria-label="Signed in" />
+        <span className="text-start">
+          <span className="block max-w-40 truncate text-sm font-semibold">{name}</span>
           <span className="block text-[0.6875rem] text-dark-grey">{role === "ADMIN" ? "Admin" : "Staff"}</span>
         </span>
-        <ChevronDown className={cn("size-4 text-dark-grey transition-transform", open && "rotate-180")} strokeWidth={1.5} />
+      </div>
+      <Link href={adminHref("settings")} aria-current={onSettings ? "page" : undefined} title="Settings" className={cn(button, onSettings && "text-bordeaux ring-bordeaux/40")}>
+        <Settings strokeWidth={1.5} />
+        <span className="hidden m:inline">Settings</span>
+      </Link>
+      <Link href="/" title="Back to the shop's home page" className={button}>
+        <House strokeWidth={1.5} />
+        <span className="hidden m:inline">Back to website</span>
+      </Link>
+      <button type="button" onClick={onSignOut} title="Sign out" className={cn(button, "hover:bg-[#a3242f]/8 hover:text-[#8f1f2a]")}>
+        <LogOut strokeWidth={1.5} />
+        <span className="hidden m:inline">Sign out</span>
       </button>
-      {open && (
-        <div role="menu" className="absolute end-0 top-12 z-50 w-52 rounded-xl bg-white p-1.5 shadow-[0_16px_40px_-12px_rgb(26_10_14/0.3)] ring-1 ring-plum-grey/15">
-          <Link role="menuitem" href={adminHref("settings")} onClick={() => setOpen(false)} className={item}>
-            <Settings strokeWidth={1.5} />
-            Settings
-          </Link>
-          <Link role="menuitem" href="/" target="_blank" onClick={() => setOpen(false)} className={item}>
-            <ExternalLink strokeWidth={1.5} />
-            View site
-          </Link>
-          <button role="menuitem" type="button" onClick={onSignOut} className={cn(item, "hover:bg-[#a3242f]/8 hover:text-[#8f1f2a]")}>
-            <LogOut strokeWidth={1.5} />
-            Sign out
-          </button>
-        </div>
-      )}
     </div>
   )
 }

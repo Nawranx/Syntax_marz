@@ -12,6 +12,7 @@ export async function GET() {
     const [unread, stats, binned] = await Promise.all([db.message.count({ where: { read: false, deletedAt: null } }), orderStats(), binCount()])
     return Response.json({
       name: user.name,
+      email: user.email,
       role: user.role,
       unread,
       binned,

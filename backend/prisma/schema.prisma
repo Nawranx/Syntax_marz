@@ -19,17 +19,72 @@ enum AdminRole {
 
 /// A person who signs in to the dashboard (the password only as a scrypt hash).
 model Admin {
-  id           String    @id @default(cuid())
-  name         String
-  email        String    @unique
-  role         AdminRole @default(ADMIN)
-  passwordHash String
-  salt         String
+  id              String    @id @default(cuid())
+  name            String
+  email           String    @unique
+  role            AdminRole @default(ADMIN)
+  passwordHash    String
+  salt            String
   /// Who invited them (empty for the first admin).
-  invitedById  String?
-  lastLoginAt  DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  invitedById     String?
+  lastLoginAt     DateTime?
+  /// Password check at the last sign-in or change: too easy to guess / found in a known data leak.
+  passwordWeak    Boolean   @default(false)
+  passwordLeaked  Boolean   @default(false)
+  /// Last "please change your password" email (at most one a week while the password stays weak or leaked).
+  securityEmailAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+/// Forgot password: a 6-digit code emailed to a dashboard user (stored only as a hash).
+model PasswordResetCode {
+  id        String    @id @default(cuid())
+  adminId   String
+  codeHash  String
+  /// Wrong tries; the code stops working after 5.
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([adminId, createdAt])
+}
+
+/// A 6-digit code emailed to an admin to confirm a recycle bin action (restore or delete for good).
+model ActionCode {
+  id        String    @id @default(cuid())
+  adminId   String
+  /// "restore" or "delete"
+  action    String
+  /// The bin items the code is for (sorted keys joined by ","): it can't be used for other items.
+  target    String
+  codeHash  String
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([adminId, createdAt])
+}
+
+/// A sign-in to the dashboard: where and on what it happened (shown in Settings, emailed to the person).
+model LoginEvent {
+  id        String   @id @default(cuid())
+  adminId   String
+  ip        String
+  device    String
+  browser   String
+  userAgent String
+  /// City / region / country from the hosting network, when known.
+  place     String   @default("")
+  /// From the browser, only when the person allowed location.
+  latitude  Float?
+  longitude Float?
+  accuracy  Float?
+  createdAt DateTime @default(now())
+
+  @@index([adminId, createdAt])
 }
 
 /// A collection (category) of watches: Marz, Resident, KD-Dadz and any created in the admin.
@@ -70,7 +125,22 @@ model Product {
   collection   Collection     @relation(fields: [collectionId], references: [id])
   /// Shop currency. Without a price the product shows "Price on request" and can't be added to the cart.
   price        Decimal?       @db.Decimal(10, 2)
+  /// Show the price on the site. Off: no price is shown and the watch is ordered by asking on WhatsApp.
+  showPrice    Boolean        @default(true)
+  /// Discounted price (lower than `price`): the site shows it with the old price crossed out and "-N%".
+  salePrice    Decimal?       @db.Decimal(10, 2)
+  /// Watches in stock; empty = not tracked. 0 = out of stock (can't be added to the cart).
+  stock        Int?
   featured     Boolean        @default(false)
+  /// When it was last featured: at most 3 products are featured (Hero), the oldest is replaced first.
+  featuredAt   DateTime?
+  /// Product page copy (empty: the built-in copy for the original models, or text made from the descriptions).
+  headline     String?
+  intro        String?
+  story        String?
+  craftHeading String?
+  craftText    String?
+  spec         String?
   /// One of the original 16 models (its page copy comes from lib/watch-stories.ts).
   builtIn      Boolean        @default(false)
   position     Int            @default(0)

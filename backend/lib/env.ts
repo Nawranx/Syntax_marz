@@ -98,3 +98,9 @@ export function adminLoginUrl() {
   const path = (process.env.ADMIN_PATH?.trim() || "/Jonh@shop").replace(/\/+$/, "")
   return `${frontendSettings().url || "http://localhost:3000"}${path}/login`
 }
+
+/** A page of the dashboard on the shop frontend, e.g. adminUrl("orders?status=new") (links in emails). */
+export function adminUrl(path = "") {
+  const base = (process.env.ADMIN_PATH?.trim() || "/Jonh@shop").replace(/\/+$/, "")
+  return `${frontendSettings().url || "http://localhost:3000"}${base}${path ? `/${path.replace(/^\/+/, "")}` : ""}`
+}

@@ -17,8 +17,14 @@ export type CatalogData = {
     description: string
     collectionId: string
     price: number | null
+    originalPrice: number | null
+    discountPercent: number
+    pricing: { showPrice: boolean; price: number | null; salePrice: number | null }
+    stock: number | null
     featured: boolean
     builtIn: boolean
+    /** Product page copy set in the admin (null: built-in copy, or text made from the descriptions). */
+    page: { headline: string | null; intro: string | null; story: string | null; craftHeading: string | null; craftText: string | null; spec: string | null }
     images: { url: string; colourName: string | null }[]
     videoMode: "DEFAULT" | "OFF" | "CUSTOM"
     video: { url: string; mimeType: string } | null
@@ -31,6 +37,25 @@ export type CatalogData = {
 
 /** Shown when a product has no photo left. */
 const PLACEHOLDER = "/images/watches/marz-onyx/1.webp"
+
+/**
+ * Product page copy: what was written in the admin first, then the built-in copy of the original models,
+ * then text made from the product's descriptions.
+ */
+function storyFor(product: CatalogData["products"][number]): Watch["story"] {
+  const builtIn = product.builtIn ? STORIES[product.slug] : undefined
+  const page = product.page ?? { headline: null, intro: null, story: null, craftHeading: null, craftText: null, spec: null }
+  return {
+    headline: page.headline || builtIn?.headline || product.tagline,
+    intro: page.intro || builtIn?.intro || product.tagline,
+    story: page.story || builtIn?.story || product.description,
+    craft: {
+      heading: page.craftHeading || builtIn?.craft.heading || "Made to be worn",
+      text: page.craftText || builtIn?.craft.text || `${product.description} Choose your favourite colour and add the ${product.name} to your cart.`,
+    },
+    spec: page.spec || builtIn?.spec || product.tagline,
+  }
+}
 
 /** A product from the backend, shaped the way every page shows a watch. */
 function toWatch(product: CatalogData["products"][number], collections: Collection[]): Watch {
@@ -47,19 +72,13 @@ function toWatch(product: CatalogData["products"][number], collections: Collecti
     image: images[0],
     images,
     colours: images.map((_, i) => product.images[i]?.colourName || `Photo ${i + 1}`),
-    story: (product.builtIn && STORIES[product.slug]) || {
-      headline: product.tagline,
-      intro: product.tagline,
-      story: product.description,
-      craft: {
-        heading: "Made to be worn",
-        text: `${product.description} Choose your favourite colour and add the ${product.name} to your cart.`,
-      },
-      spec: product.tagline,
-    },
+    story: storyFor(product),
     featured: product.featured,
     custom: !product.builtIn,
     ...(product.price ? { price: product.price } : {}),
+    ...(product.originalPrice ? { originalPrice: product.originalPrice, discountPercent: product.discountPercent } : {}),
+    pricing: product.pricing,
+    stock: product.stock,
   }
 }
 
