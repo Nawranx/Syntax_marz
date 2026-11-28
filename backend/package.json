@@ -16,7 +16,8 @@
     "db:studio": "prisma studio",
     "db:check": "bun scripts/check-services.ts",
     "smtp:check": "bun scripts/check-smtp.ts",
-    "admin:reset": "bun scripts/reset-admin.ts"
+    "admin:reset": "bun scripts/reset-admin.ts",
+    "vercel-build": "prisma generate && prisma migrate deploy && next build"
   },
   "dependencies": {
     "@neondatabase/serverless": "1.2.2",
