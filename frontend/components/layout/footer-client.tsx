@@ -30,6 +30,7 @@ const PAGE_NAMES: Record<string, string> = {
   [ROUTES.cart]: "Your cart",
   [ROUTES.wishlist]: "Your wishlist",
   [ROUTES.getInTouch]: "Get in touch",
+  [ROUTES.help]: "Help, privacy and terms",
 }
 
 function crumbsFor(catalog: Catalog, pathname: string) {

@@ -1,28 +1,41 @@
 import "server-only"
 import { cache } from "react"
+import { freshFetch, shopFetch } from "@/lib/backend"
 import type { Catalog, Collection } from "@/lib/catalog-shared"
-import { db, toNumber } from "@/lib/db"
+import type { Contact, Faq, Policy } from "@/lib/shop-types"
 import { STORIES } from "@/lib/watch-stories"
 import type { Watch } from "@/lib/watches"
+
+/** Shop data as the backend's GET /api/catalog returns it. */
+export type CatalogData = {
+  collections: { id: string; label: string; tagline: string; builtIn: boolean }[]
+  products: {
+    id: string
+    slug: string
+    name: string
+    tagline: string
+    description: string
+    collectionId: string
+    price: number | null
+    featured: boolean
+    builtIn: boolean
+    images: { url: string; colourName: string | null }[]
+    videoMode: "DEFAULT" | "OFF" | "CUSTOM"
+    video: { url: string; mimeType: string } | null
+  }[]
+  hero: { url: string; mimeType: string; name: string } | null
+  faqs: Faq[]
+  contact: Contact & { updatedAt?: string }
+  policies: Policy[]
+}
 
 /** Shown when a product has no photo left. */
 const PLACEHOLDER = "/images/watches/marz-onyx/1.webp"
 
-type ProductRow = Awaited<ReturnType<typeof loadProducts>>[number]
-
-function loadProducts() {
-  return db.product.findMany({
-    where: { deletedAt: null, collection: { deletedAt: null } },
-    orderBy: [{ position: "asc" }, { createdAt: "asc" }],
-    include: { images: { orderBy: { position: "asc" } } },
-  })
-}
-
-/** A product from the database, shaped the way every page shows a watch. */
-function toWatch(product: ProductRow, collections: Collection[]): Watch {
+/** A product from the backend, shaped the way every page shows a watch. */
+function toWatch(product: CatalogData["products"][number], collections: Collection[]): Watch {
   const kicker = collections.find((c) => c.id === product.collectionId)?.label ?? product.collectionId
   const images = product.images.length ? product.images.map((i) => i.url) : [PLACEHOLDER]
-  const price = toNumber(product.price)
   return {
     id: product.id,
     slug: product.slug,
@@ -46,19 +59,21 @@ function toWatch(product: ProductRow, collections: Collection[]): Watch {
     },
     featured: product.featured,
     custom: !product.builtIn,
-    ...(price > 0 ? { price } : {}),
+    ...(product.price ? { price: product.price } : {}),
   }
 }
 
-/**
- * Collections and watches as the shop shows them, from the database (anything in the recycle bin is left
- * out). Read once per request.
- */
-export const getCatalog = cache(async (): Promise<Catalog> => {
-  const [collectionRows, products] = await Promise.all([
-    db.collection.findMany({ where: { deletedAt: null }, orderBy: [{ position: "asc" }, { createdAt: "asc" }] }),
-    loadProducts(),
-  ])
-  const collections: Collection[] = collectionRows.map((c) => ({ id: c.id, label: c.label, tagline: c.tagline, ...(c.builtIn ? {} : { custom: true }) }))
-  return { collections, watches: products.map((p) => toWatch(p, collections)) }
-})
+function toCatalog(data: CatalogData): Catalog {
+  const collections: Collection[] = data.collections.map((c) => ({ id: c.id, label: c.label, tagline: c.tagline, ...(c.builtIn ? {} : { custom: true }) }))
+  return { collections, watches: data.products.map((p) => toWatch(p, collections)) }
+}
+
+/** The shop's data from the backend, cached until it changes. Read once per request. */
+export const getCatalogData = cache((): Promise<CatalogData> => shopFetch<CatalogData>("/api/catalog"))
+
+/** Collections and watches as the shop shows them (anything in the recycle bin is left out). */
+export const getCatalog = cache(async (): Promise<Catalog> => toCatalog(await getCatalogData()))
+
+/** Admin pages: always the latest data, straight from the backend. */
+export const getFreshCatalogData = cache((): Promise<CatalogData> => freshFetch<CatalogData>("/api/catalog"))
+export const getFreshCatalog = cache(async (): Promise<Catalog> => toCatalog(await getFreshCatalogData()))

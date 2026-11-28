@@ -1,0 +1,244 @@
+// Marz shop database (Neon PostgreSQL). The connection string comes from prisma.config.ts.
+// After changing this file: `bun run db:migrate` (creates and applies a migration), then the client is regenerated.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AdminRole {
+  /// Full access, including Users (inviting, editing and removing people).
+  ADMIN
+  /// Everything except Users.
+  STAFF
+}
+
+/// A person who signs in to the dashboard (the password only as a scrypt hash).
+model Admin {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  role         AdminRole @default(ADMIN)
+  passwordHash String
+  salt         String
+  /// Who invited them (empty for the first admin).
+  invitedById  String?
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+/// A collection (category) of watches: Marz, Resident, KD-Dadz and any created in the admin.
+model Collection {
+  /// URL-safe id, e.g. "marz".
+  id        String    @id
+  label     String
+  tagline   String
+  /// One of the original lines (it can't be deleted).
+  builtIn   Boolean   @default(false)
+  position  Int       @default(0)
+  products  Product[]
+  /// Set when moved to the recycle bin.
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([deletedAt])
+}
+
+enum VideoMode {
+  /// Real footage or the generated film from /public/videos, when there is one.
+  DEFAULT
+  /// No video: the product page shows the slow photo film.
+  OFF
+  /// A video uploaded in the admin (an active Media row).
+  CUSTOM
+}
+
+model Product {
+  id           String         @id @default(cuid())
+  /// Used in the product's address: /watches/<slug>.
+  slug         String         @unique
+  name         String
+  tagline      String
+  description  String
+  collectionId String
+  collection   Collection     @relation(fields: [collectionId], references: [id])
+  /// Shop currency. Without a price the product shows "Price on request" and can't be added to the cart.
+  price        Decimal?       @db.Decimal(10, 2)
+  featured     Boolean        @default(false)
+  /// One of the original 16 models (its page copy comes from lib/watch-stories.ts).
+  builtIn      Boolean        @default(false)
+  position     Int            @default(0)
+  videoMode    VideoMode      @default(DEFAULT)
+  images       ProductImage[]
+  media        Media[]
+  orderItems   OrderItem[]
+  /// Set when moved to the recycle bin (hidden from the shop, restorable).
+  deletedAt    DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([deletedAt])
+  @@index([collectionId])
+}
+
+/// A product photo on Cloudinary (one per colour).
+model ProductImage {
+  id         String   @id @default(cuid())
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  /// Cloudinary CDN URL.
+  url        String
+  /// Cloudinary public id (used to delete the file).
+  publicId   String
+  colourName String?
+  position   Int
+  width      Int?
+  height     Int?
+  createdAt  DateTime @default(now())
+
+  @@index([productId, position])
+  @@index([publicId])
+}
+
+enum MediaKind {
+  HERO
+  PRODUCT
+}
+
+/// A video uploaded in the admin, on Cloudinary: the home page hero or a product's video.
+model Media {
+  id        String    @id @default(cuid())
+  kind      MediaKind
+  productId String?
+  product   Product?  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  publicId  String
+  mimeType  String
+  name      String
+  /// Set when moved to the recycle bin.
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([kind, deletedAt])
+  @@index([productId])
+}
+
+enum OrderStatus {
+  NEW
+  PENDING
+  ACCEPTED
+}
+
+model Order {
+  /// ORD-YYYYMMDD-NNN
+  id              String      @id
+  /// Checkout attempt key from the browser: the same key never creates a second order.
+  key             String      @unique
+  status          OrderStatus @default(NEW)
+  customerName    String
+  customerPhone   String
+  customerEmail   String
+  deliveryAddress String
+  notes           String      @default("")
+  total           Decimal     @db.Decimal(12, 2)
+  currency        String
+  /// Whether the Gmail notification was sent.
+  emailSent       Boolean     @default(false)
+  items           OrderItem[]
+  /// Set when moved to the recycle bin.
+  deletedAt       DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([status, deletedAt])
+  @@index([createdAt])
+}
+
+/// One line of an order, with the product as it was when ordered (later edits or deletion never change it).
+model OrderItem {
+  id            String   @id @default(cuid())
+  orderId       String
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  /// The product, while it still exists.
+  productId     String?
+  product       Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productSlug   String
+  productName   String
+  /// Colour chosen (1-based) and its name.
+  colour        Int
+  colourName    String
+  imageUrl      String
+  /// Cloudinary public id of the image (kept on Cloudinary while an order uses it).
+  imagePublicId String?
+  unitPrice     Decimal  @db.Decimal(10, 2)
+  quantity      Int
+  subtotal      Decimal  @db.Decimal(12, 2)
+
+  @@index([orderId])
+  @@index([productId])
+  @@index([imagePublicId])
+}
+
+/// A question and answer on the public FAQ page.
+model Faq {
+  id        String    @id @default(cuid())
+  question  String
+  answer    String
+  position  Int       @default(0)
+  /// Set when moved to the recycle bin.
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([deletedAt, position])
+}
+
+/// A policy section of the Help page: "privacy" (Privacy policy) or "terms" (Terms and conditions).
+model PolicyPage {
+  /// "privacy" or "terms"
+  id        String   @id
+  title     String
+  /// Plain text; a blank line starts a new paragraph, a line starting with "## " is a heading.
+  body      String
+  updatedAt DateTime @updatedAt
+}
+
+/// The shop's contact details (a single row, id "contact"), shown in the footer, Get in touch page and
+/// WhatsApp buttons. Empty fields are simply not shown.
+model ContactSettings {
+  id        String   @id @default("contact")
+  /// WhatsApp number, digits with country code (e.g. 60123456789): used by every WhatsApp button.
+  whatsapp  String   @default("")
+  phone     String   @default("")
+  email     String   @default("")
+  address   String   @default("")
+  /// Link to the address on a map (optional).
+  mapUrl    String   @default("")
+  hours     String   @default("")
+  instagram String   @default("")
+  facebook  String   @default("")
+  tiktok    String   @default("")
+  youtube   String   @default("")
+  x         String   @default("")
+  updatedAt DateTime @updatedAt
+}
+
+/// A message sent from the Get in touch page.
+model Message {
+  id        String    @id @default(cuid())
+  name      String
+  email     String
+  message   String
+  read      Boolean   @default(false)
+  /// Set when moved to the recycle bin.
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([deletedAt, createdAt])
+}

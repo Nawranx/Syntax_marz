@@ -46,7 +46,7 @@ export function AddToCart({ watch, colour = 1, withQuantity, variant = "primary"
             aria-label="Decrease quantity"
             disabled={quantity <= 1}
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-            className="grid size-10 place-items-center rounded-full text-bordeaux transition-colors hover:bg-blush disabled:opacity-35 [&_svg]:size-4"
+            className="grid size-10 place-items-center rounded-full text-bordeaux transition-colors hover:bg-another-light-grey disabled:opacity-35 [&_svg]:size-4"
           >
             <Minus strokeWidth={1.75} />
           </button>
@@ -58,7 +58,7 @@ export function AddToCart({ watch, colour = 1, withQuantity, variant = "primary"
             aria-label="Increase quantity"
             disabled={quantity >= MAX_QUANTITY}
             onClick={() => setQuantity((q) => Math.min(MAX_QUANTITY, q + 1))}
-            className="grid size-10 place-items-center rounded-full text-bordeaux transition-colors hover:bg-blush disabled:opacity-35 [&_svg]:size-4"
+            className="grid size-10 place-items-center rounded-full text-bordeaux transition-colors hover:bg-another-light-grey disabled:opacity-35 [&_svg]:size-4"
           >
             <Plus strokeWidth={1.75} />
           </button>

@@ -6,6 +6,7 @@ import { Eye, Film, RotateCcw, Trash2, Upload } from "lucide-react"
 import type { VideoSource } from "@/lib/videos"
 import { AdminModal } from "./admin-modal"
 import { adminRequest, Badge, ConfirmDelete, ErrorNote, IconButton, Section } from "./admin-ui"
+import { uploadDirect } from "./direct-upload"
 
 export type MediaVideo = { src: string; type: string; name?: string }
 export type ProductMedia = { slug: string; name: string; kicker: string; image: string; source: VideoSource; video?: MediaVideo }
@@ -190,33 +191,20 @@ function UploadModal({ target, title, url, onClose, onDone }: { target: Target |
     onClose()
   }
 
-  const upload = () => {
+  /** Upload straight to Cloudinary (with progress), then save it for the hero or the product. */
+  const upload = async () => {
     if (!file) return
-    const data = new FormData()
-    data.append("video", file)
-    const xhr = new XMLHttpRequest()
-    xhr.open("POST", url)
-    xhr.upload.onprogress = (e) => e.lengthComputable && setProgress(Math.round((e.loaded / e.total) * 100))
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        onDone()
-        close()
-      } else {
-        setProgress(null)
-        try {
-          setError(JSON.parse(xhr.responseText).error || "The upload failed.")
-        } catch {
-          setError("The upload failed.")
-        }
-      }
-    }
-    xhr.onerror = () => {
-      setProgress(null)
-      setError("The upload failed. Check your connection and try again.")
-    }
     setError("")
     setProgress(0)
-    xhr.send(data)
+    try {
+      const uploaded = await uploadDirect(file, "video", setProgress)
+      await adminRequest(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(uploaded) })
+      onDone()
+      close()
+    } catch (err) {
+      setProgress(null)
+      setError(err instanceof Error ? err.message : "The upload failed.")
+    }
   }
 
   return (
@@ -224,7 +212,7 @@ function UploadModal({ target, title, url, onClose, onDone }: { target: Target |
       open={target !== null}
       onOpenChange={(open) => !open && progress === null && close()}
       title={title}
-      description="MP4, WebM or MOV, up to 200 MB. Videos play muted and looping on the site."
+      description="MP4, WebM or MOV, up to 100 MB. Videos play muted and looping on the site."
       footer={
         <>
           <button type="button" disabled={progress !== null} onClick={close} className="btn btn-filled btn-light text-xs disabled:opacity-50">

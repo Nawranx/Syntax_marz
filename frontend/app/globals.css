@@ -49,8 +49,8 @@
   --color-mauve: rgb(var(--marz-dusk-mauve));
   --color-night: rgb(var(--marz-oxblood-ink));
   --color-olive: rgb(var(--marz-wax-moss));
-  /* No pure white pages (brand v2): white means Porcelain. */
-  --color-white: rgb(var(--marz-porcelain));
+  /* Light mode is clean white (Porcelain stays for text and accents on dark brand areas). */
+  --color-white: rgb(var(--pure-white));
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -73,11 +73,11 @@
   --light-black: var(--marz-oxblood-ink); /* body text on light */
   --dark-grey: var(--marz-plum-grey); /* secondary text on light */
   --grey: var(--marz-dusk-mauve); /* borders, inactive marks (shapes, not text) */
-  --another-light-grey: var(--marz-blush); /* hover fills */
-  --light-grey: var(--marz-porcelain); /* footer, fields */
-  --surface: var(--marz-porcelain-deep); /* product photo backgrounds */
+  --another-light-grey: 238 238 240; /* hover fills: neutral light grey */
+  --light-grey: 247 247 248; /* footer, fields: near-white neutral */
+  --surface: 244 244 245; /* product photo backgrounds: neutral light grey */
   --kicker: var(--marz-bordeaux); /* small uppercase labels */
-  --pure-white: var(--marz-porcelain); /* page background: Porcelain, never pure white */
+  --pure-white: 255 255 255; /* page background: white */
   --rose-gold: var(--marz-rose-gold); /* accent: logo, main button, links on dark */
   --ink: var(--marz-oxblood-ink); /* dark brand background */
 

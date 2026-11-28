@@ -224,7 +224,7 @@ export function MenuPanes() {
               <button
                 type="button"
                 aria-label="Close"
-                className="flex rounded-full bg-white p-1 text-light-black transition-colors duration-300 hover:bg-blush hover:text-accent"
+                className="flex rounded-full bg-white p-1 text-light-black transition-colors duration-300 hover:bg-another-light-grey hover:text-accent"
                 onClick={nav.close}
               >
                 <Icon type="close" className="box-content size-[0.8rem] p-2" />

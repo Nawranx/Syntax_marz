@@ -6,6 +6,7 @@ import { Icon } from "@/components/icons/icon"
 import { CenterModal } from "@/components/ui/center-modal"
 import type { CartLine } from "@/lib/cart"
 import { formatPrice } from "@/lib/money"
+import { useContact } from "@/components/providers/contact"
 import { orderWhatsAppUrl, type OrderSummary } from "@/lib/order-message"
 import { cn } from "@/lib/utils"
 
@@ -42,6 +43,7 @@ type Props = {
  * means a double click or a retry after an error never creates a second order.
  */
 export function CheckoutModal({ open, onOpenChange, lines, total, count, onPlaced }: Props) {
+  const { whatsapp } = useContact()
   const [fields, setFields] = useState<Fields>(EMPTY)
   const [touched, setTouched] = useState<Partial<Record<keyof Fields, boolean>>>({})
   const [serverErrors, setServerErrors] = useState<Partial<Record<keyof Fields, string>>>({})
@@ -117,7 +119,7 @@ export function CheckoutModal({ open, onOpenChange, lines, total, count, onPlace
             <p className="text-xs text-dark-grey">Total {formatPrice(placed.total)}</p>
           </div>
           <a
-            href={orderWhatsAppUrl(placed)}
+            href={orderWhatsAppUrl(placed, whatsapp)}
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-filled btn-dark w-full gap-2 text-sm [&_svg]:size-4"

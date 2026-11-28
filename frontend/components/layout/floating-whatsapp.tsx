@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { Icon } from "@/components/icons/icon"
+import { useContact } from "@/components/providers/contact"
 import { whatsappChatUrl } from "@/lib/order"
 import { cn } from "@/lib/utils"
 
@@ -13,6 +14,7 @@ const GREETING = "Hi, how can I help?"
  * on touch screens the bubble shows once, a few seconds after the page opens. Opens a WhatsApp chat.
  */
 export function FloatingWhatsApp() {
+  const { whatsapp } = useContact()
   const [hinted, setHinted] = useState(false)
 
   useEffect(() => {
@@ -27,7 +29,7 @@ export function FloatingWhatsApp() {
 
   return (
     <a
-      href={whatsappChatUrl()}
+      href={whatsappChatUrl(whatsapp)}
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`Chat with Marz on WhatsApp: ${GREETING}`}

@@ -1,23 +1,22 @@
 import { redirect } from "next/navigation"
 import { AdminShell } from "@/components/admin/admin-shell"
-import { adminAccount, isAdmin } from "@/lib/admin-auth"
 import { adminHref } from "@/lib/admin-path"
-import { db } from "@/lib/db"
-import { orderStats } from "@/lib/orders"
-import { binCount } from "@/lib/trash"
+import { adminFetch, BackendError } from "@/lib/backend"
+import type { OrderStatus } from "@/lib/shop-types"
+
+type Summary = { name: string; unread: number; binned: number; orders: Record<OrderStatus, number> }
 
 /** Signed-in admin pages: sidebar and work area. Everyone else goes to the sign-in page. */
 export default async function AdminPanelLayout({ children }: { children: React.ReactNode }) {
-  if (!(await isAdmin())) redirect(adminHref("login"))
-  const [unread, stats, binned, account] = await Promise.all([
-    db.message.count({ where: { read: false, deletedAt: null } }),
-    orderStats(),
-    binCount(),
-    adminAccount(),
-  ])
-  const orders = { new: stats.new, pending: stats.pending, accepted: stats.accepted }
+  let summary: Summary
+  try {
+    summary = await adminFetch<Summary>("/api/admin/summary")
+  } catch (error) {
+    if (error instanceof BackendError && error.status === 401) redirect(adminHref("login"))
+    throw error
+  }
   return (
-    <AdminShell unread={unread} orders={orders} binned={binned} name={account?.name ?? "Admin"}>
+    <AdminShell unread={summary.unread} orders={summary.orders} binned={summary.binned} name={summary.name}>
       {children}
     </AdminShell>
   )

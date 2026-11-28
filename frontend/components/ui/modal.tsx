@@ -42,7 +42,7 @@ export function Modal({ open, onOpenChange, title, children, size = "default", h
             )}
           >
             <DialogPrimitive.Close
-              className="absolute end-[calc(var(--outer-margin)-var(--grid-gap)/2-var(--btn-height)/2)] top-[calc(var(--outer-margin)-var(--grid-gap)/2-var(--btn-height)/2)] z-[2] flex size-[var(--btn-height)] items-center justify-center rounded-full bg-another-light-grey text-light-black transition-colors duration-300 hover:bg-blush hover:text-accent m:end-[var(--btn-height)] m:top-[var(--btn-height)] [&_svg]:size-4"
+              className="absolute end-[calc(var(--outer-margin)-var(--grid-gap)/2-var(--btn-height)/2)] top-[calc(var(--outer-margin)-var(--grid-gap)/2-var(--btn-height)/2)] z-[2] flex size-[var(--btn-height)] items-center justify-center rounded-full bg-another-light-grey text-light-black transition-colors duration-300 hover:bg-another-light-grey hover:text-accent m:end-[var(--btn-height)] m:top-[var(--btn-height)] [&_svg]:size-4"
               aria-label="Close"
             >
               <Icon type="close" />

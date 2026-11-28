@@ -1,10 +1,11 @@
 import type { Metadata } from "next"
 import { RecycleBin } from "@/components/admin/recycle-bin"
-import { binItems, purgeExpired, TRASH_DAYS } from "@/lib/trash"
+import { adminFetch } from "@/lib/backend"
+import type { BinItem } from "@/lib/shop-types"
 
 export const metadata: Metadata = { title: "Recycle bin" }
 
 export default async function AdminRecycleBinPage() {
-  await purgeExpired()
-  return <RecycleBin items={await binItems()} days={TRASH_DAYS} />
+  const { items, days } = await adminFetch<{ items: BinItem[]; days: number }>("/api/admin/trash")
+  return <RecycleBin items={items} days={days} />
 }

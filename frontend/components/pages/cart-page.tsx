@@ -74,7 +74,7 @@ export function CartPage() {
                           aria-label="Decrease quantity"
                           disabled={line.quantity <= 1}
                           onClick={() => cart.setQuantity(line.slug, line.colour, line.quantity - 1)}
-                          className="grid size-10 place-items-center rounded-full text-bordeaux transition-colors hover:bg-blush disabled:opacity-35 [&_svg]:size-4"
+                          className="grid size-10 place-items-center rounded-full text-bordeaux transition-colors hover:bg-another-light-grey disabled:opacity-35 [&_svg]:size-4"
                         >
                           <Minus strokeWidth={1.75} />
                         </button>
@@ -86,7 +86,7 @@ export function CartPage() {
                           aria-label="Increase quantity"
                           disabled={line.quantity >= MAX_QUANTITY}
                           onClick={() => cart.setQuantity(line.slug, line.colour, line.quantity + 1)}
-                          className="grid size-10 place-items-center rounded-full text-bordeaux transition-colors hover:bg-blush disabled:opacity-35 [&_svg]:size-4"
+                          className="grid size-10 place-items-center rounded-full text-bordeaux transition-colors hover:bg-another-light-grey disabled:opacity-35 [&_svg]:size-4"
                         >
                           <Plus strokeWidth={1.75} />
                         </button>

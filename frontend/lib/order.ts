@@ -1,8 +1,8 @@
 import { localPath } from "@/lib/site"
 import { type Watch, watchPath } from "@/lib/watches"
 
-/** WhatsApp number that receives orders, digits only with the country code (`6591234567`). Set in `.env`. */
-const WHATSAPP_NUMBER = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/\D/g, "")
+/** wa.me link to the shop's WhatsApp number (from the dashboard's Contact page; digits only). */
+const wa = (number: string, text: string) => `https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "")
 
 /**
@@ -10,7 +10,7 @@ const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "")
  * its line, the chosen colour (1-based, when given) with its photo, and a link back to its page.
  * Without a number set, WhatsApp asks who to send it to.
  */
-export function whatsappOrderUrl(watch: Watch, colour?: number, intent: "order" | "price" = "order") {
+export function whatsappOrderUrl(number: string, watch: Watch, colour?: number, intent: "order" | "price" = "order") {
   const page = SITE_URL ? `${SITE_URL}${localPath(watchPath(watch.slug))}` : ""
   const name = colour ? watch.colours[colour - 1] : undefined
   const photo = colour && SITE_URL ? `${SITE_URL}${watch.images[colour - 1]}` : ""
@@ -21,15 +21,15 @@ export function whatsappOrderUrl(watch: Watch, colour?: number, intent: "order" 
   ]
     .filter(Boolean)
     .join("\n")
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`
+  return wa(number, text)
 }
 
 /** WhatsApp chat link with the shop, for general questions (floating WhatsApp button). */
-export function whatsappChatUrl() {
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Hello Marz, I have a question about your watches.")}`
+export function whatsappChatUrl(number: string) {
+  return wa(number, "Hello Marz, I have a question about your watches.")
 }
 
 /** WhatsApp chat link with the shop and any prefilled message (the Get in touch form). */
-export function whatsappMessageUrl(text: string) {
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`
+export function whatsappMessageUrl(number: string, text: string) {
+  return wa(number, text)
 }

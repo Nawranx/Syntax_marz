@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 import type { Watch } from "@/lib/watches"
 import { AdminModal } from "./admin-modal"
 import { adminRequest, ErrorNote, Switch } from "./admin-ui"
+import { uploadDirect } from "./direct-upload"
 
 const MAX_PHOTOS = 6
 const NEW = "__new__"
@@ -35,6 +36,7 @@ export function ProductFormModal({ open, onOpenChange, collections, product, def
   const [photos, setPhotos] = useState<File[]>([])
   const [featured, setFeatured] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [step, setStep] = useState("")
   const [error, setError] = useState("")
   const fileInput = useRef<HTMLInputElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
@@ -94,10 +96,17 @@ export function ProductFormModal({ open, onOpenChange, collections, product, def
     data.set("collection", collection)
     if (featured) data.set("featured", "on")
     keep.forEach((src) => data.append("keep", src))
-    photos.forEach((file) => data.append("images", file))
     setBusy(true)
     setError("")
     try {
+      // New photos go straight from this browser to Cloudinary; the server checks them there.
+      const uploads = []
+      for (const [i, file] of photos.entries()) {
+        setStep(photos.length > 1 ? `Uploading photo ${i + 1} of ${photos.length}…` : "Uploading photo…")
+        uploads.push(await uploadDirect(file, "image"))
+      }
+      data.set("uploads", JSON.stringify(uploads))
+      setStep("Saving…")
       const { slug } = await adminRequest(product ? `/api/admin/products/${product.slug}` : "/api/admin/products", {
         method: product ? "PATCH" : "POST",
         body: data,
@@ -108,6 +117,7 @@ export function ProductFormModal({ open, onOpenChange, collections, product, def
       setError(err instanceof Error ? err.message : "Could not save the product.")
     } finally {
       setBusy(false)
+      setStep("")
     }
   }
 
@@ -124,7 +134,7 @@ export function ProductFormModal({ open, onOpenChange, collections, product, def
             Cancel
           </button>
           <button type="button" disabled={busy} onClick={submit} className="btn btn-filled btn-dark text-xs disabled:opacity-60">
-            {busy ? "Saving…" : product ? "Save changes" : "Add product"}
+            {busy ? step || "Saving…" : product ? "Save changes" : "Add product"}
           </button>
         </>
       }

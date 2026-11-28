@@ -42,7 +42,7 @@ export function orderWhatsAppText(order: OrderSummary) {
  * FREE WhatsApp Click-to-Chat link (https://wa.me/<number>?text=…): opens WhatsApp with the order typed in;
  * the customer presses Send. No WhatsApp API, token or paid service is involved.
  */
-export function orderWhatsAppUrl(order: OrderSummary) {
-  const number = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/\D/g, "")
+export function orderWhatsAppUrl(order: OrderSummary, whatsappNumber: string) {
+  const number = whatsappNumber.replace(/\D/g, "")
   return `https://wa.me/${number}?text=${encodeURIComponent(orderWhatsAppText(order))}`
 }

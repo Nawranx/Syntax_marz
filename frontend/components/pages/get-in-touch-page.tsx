@@ -4,6 +4,8 @@ import { useState } from "react"
 import Link from "next/link"
 import { BrandIcon } from "@/components/icons/brand-icon"
 import { Icon } from "@/components/icons/icon"
+import { ContactDetails } from "@/components/layout/contact-details"
+import { useContact } from "@/components/providers/contact"
 import { whatsappMessageUrl } from "@/lib/order"
 import { localPath, ROUTES } from "@/lib/site"
 
@@ -17,6 +19,7 @@ type Sent = { name: string; url: string }
  * offers to continue the conversation on WhatsApp.
  */
 export function GetInTouchPage() {
+  const { whatsapp } = useContact()
   const [sent, setSent] = useState<Sent | null>(null)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState("")
@@ -33,6 +36,7 @@ export function GetInTouchPage() {
           <p className="body40 mb-10 max-w-xl text-dark-grey m:text-lg">
             Ask us about a watch from your wishlist, or any question about the Marz collection.
           </p>
+          <ContactDetails className="mb-10 max-w-2xl" />
 
           {sent ? (
             <div role="status" className="max-w-xl rounded-xl bg-white p-8 ring-1 ring-grey/40">
@@ -78,7 +82,7 @@ export function GetInTouchPage() {
                   if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || "Your message could not be sent.")
                   const name = data.name.trim()
                   const text = `Hello Marz, my name is ${name} (${data.email.trim()}).\n\n${data.message.trim()}`
-                  setSent({ name, url: whatsappMessageUrl(text) })
+                  setSent({ name, url: whatsappMessageUrl(whatsapp, text) })
                 } catch (err) {
                   setError(err instanceof Error ? err.message : "Your message could not be sent.")
                 } finally {

@@ -10,6 +10,8 @@ export const ROUTES = {
   wishlist: "/wishlist",
   cart: "/cart",
   getInTouch: "/get-in-touch",
+  /** FAQ, Privacy policy and Terms and conditions, as sections of one page (#faq, #privacy, #terms). */
+  help: "/help",
 } as const
 
 export type ResolvedLink = {

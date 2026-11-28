@@ -32,7 +32,7 @@ export type Order = {
 
 export type Message = { id: string; name: string; email: string; message: string; createdAt: string; read: boolean }
 
-export type BinKind = "product" | "collection" | "order" | "message" | "hero-video" | "product-video"
+export type BinKind = "product" | "collection" | "order" | "message" | "faq" | "hero-video" | "product-video"
 
 /** Something in the recycle bin, ready to show. */
 export type BinItem = {
@@ -45,3 +45,23 @@ export type BinItem = {
   video?: string
   deletedAt: string
 }
+
+/** The shop's contact details (dashboard: Contact). Empty fields are not shown. */
+export type Contact = {
+  /** Digits with country code, e.g. 60123456789. */
+  whatsapp: string
+  phone: string
+  email: string
+  address: string
+  mapUrl: string
+  hours: string
+  instagram: string
+  facebook: string
+  tiktok: string
+  youtube: string
+  x: string
+}
+
+export type Faq = { id: string; question: string; answer: string }
+
+export type Policy = { id: "privacy" | "terms"; title: string; body: string; updatedAt: string | null }

@@ -2,31 +2,37 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowRight, Banknote, ExternalLink, Film, FolderOpen, Mail, Plus, ShoppingBag, Star, Watch } from "lucide-react"
 import { adminHref } from "@/lib/admin-path"
-import { getCatalog } from "@/lib/catalog"
+import { adminFetch } from "@/lib/backend"
+import { getFreshCatalog, getFreshCatalogData } from "@/lib/catalog"
 import { formatDate } from "@/lib/format"
 import { featuredWatches, watchesIn } from "@/lib/catalog-shared"
 import { formatPrice } from "@/lib/money"
 import { localPath } from "@/lib/site"
-import { db } from "@/lib/db"
-import { listOrders, orderStats } from "@/lib/orders"
-import { heroVideo, productVideoInfos } from "@/lib/videos"
+import type { Message, Order } from "@/lib/shop-types"
+import { videoInfoFrom } from "@/lib/videos"
 import { watchPath } from "@/lib/watches"
 
 export const metadata: Metadata = { title: "Overview" }
 
+type Overview = {
+  stats: { total: number; new: number; pending: number; accepted: number; value: number }
+  orders: Order[]
+  messages: Message[]
+  messageCount: number
+  unread: number
+}
+
 /** Admin overview: totals, latest messages, featured watches and quick actions. */
 export default async function AdminOverviewPage() {
-  const [catalog, orderTotals, orders, hero, messages, messageCount, unread] = await Promise.all([
-    getCatalog(),
-    orderStats(),
-    listOrders(),
-    heroVideo(),
-    db.message.findMany({ where: { deletedAt: null }, orderBy: { createdAt: "desc" }, take: 5 }),
-    db.message.count({ where: { deletedAt: null } }),
-    db.message.count({ where: { deletedAt: null, read: false } }),
+  const [catalog, data, overview] = await Promise.all([
+    getFreshCatalog(),
+    getFreshCatalogData(),
+    adminFetch<Overview>("/api/admin/overview"),
   ])
+  const { stats: orderTotals, orders, messages, messageCount, unread } = overview
+  const hero = data.hero
   const featured = featuredWatches(catalog)
-  const videos = [...(await productVideoInfos(catalog.watches.map((w) => w.slug))).values()].filter((v) => v.video).length
+  const videos = catalog.watches.filter((w) => videoInfoFrom(data, w.slug).video).length
   const added = catalog.watches.filter((w) => w.custom).length
   const priced = catalog.watches.filter((w) => w.price).length
 
@@ -123,7 +129,7 @@ export default async function AdminOverviewPage() {
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-3">
                         <span className={`truncate text-sm ${m.read ? "font-medium" : "font-bold"}`}>{m.name}</span>
-                        <span className="shrink-0 text-xs text-dark-grey">{formatDate(m.createdAt.toISOString())}</span>
+                        <span className="shrink-0 text-xs text-dark-grey">{formatDate(m.createdAt)}</span>
                       </span>
                       <span className="line-clamp-1 text-sm text-dark-grey">{m.message}</span>
                     </span>
