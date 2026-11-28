@@ -2,19 +2,20 @@
 
 import { useEffect, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
-import { Film, FolderOpen, Mail, RotateCcw, ShoppingBag, Trash2, Watch } from "lucide-react"
+import { Film, FolderOpen, HelpCircle, Lock, Mail, RotateCcw, ShoppingBag, Trash2, Watch } from "lucide-react"
 import { formatDate } from "@/lib/format"
 import type { BinItem, BinKind } from "@/lib/shop-types"
 import { cn } from "@/lib/utils"
 import { adminRequest, ConfirmDelete } from "./admin-ui"
 
-type Filter = "all" | "product" | "order" | "message" | "collection" | "video"
+type Filter = "all" | "product" | "order" | "message" | "faq" | "collection" | "video"
 
 const FILTERS: { id: Filter; label: string }[] = [
   { id: "all", label: "All" },
   { id: "product", label: "Products" },
   { id: "order", label: "Orders" },
   { id: "message", label: "Messages" },
+  { id: "faq", label: "FAQ" },
   { id: "collection", label: "Collections" },
   { id: "video", label: "Videos" },
 ]
@@ -23,6 +24,7 @@ const KIND: Record<BinKind, { label: string; icon: typeof Watch }> = {
   product: { label: "Product", icon: Watch },
   order: { label: "Order", icon: ShoppingBag },
   message: { label: "Message", icon: Mail },
+  faq: { label: "FAQ", icon: HelpCircle },
   collection: { label: "Collection", icon: FolderOpen },
   "hero-video": { label: "Hero video", icon: Film },
   "product-video": { label: "Product video", icon: Film },
@@ -31,10 +33,10 @@ const KIND: Record<BinKind, { label: string; icon: typeof Watch }> = {
 const group = (item: BinItem): Filter => (item.kind === "hero-video" || item.kind === "product-video" ? "video" : item.kind)
 
 /**
- * Recycle bin: everything deleted in the admin (products, orders, messages, collections and uploaded videos)
- * waits here for `days` days. Each item can be restored to where it was, or deleted for good.
+ * Recycle bin: everything deleted in the admin (products, orders, messages, FAQs, collections and uploaded
+ * videos) waits here for `days` days. Admins can restore each item or delete it for good; staff can only look.
  */
-export function RecycleBin({ items, days }: { items: BinItem[]; days: number }) {
+export function RecycleBin({ items, days, canManage }: { items: BinItem[]; days: number; canManage: boolean }) {
   const router = useRouter()
   const [filter, setFilter] = useState<Filter>("all")
   const [busy, setBusy] = useState<string | null>(null)
@@ -70,9 +72,10 @@ export function RecycleBin({ items, days }: { items: BinItem[]; days: number }) 
     <>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-dark-grey">
-          Deleted items stay here for {days} days, then they are deleted for good. Restore puts an item back where it was.
+          Deleted items stay here for {days} days, then they are deleted for good.{" "}
+          {canManage ? "Restore puts an item back where it was." : "Only an admin can restore items or delete them for good."}
         </p>
-        {items.length > 0 && (
+        {canManage && items.length > 0 && (
           <button
             type="button"
             onClick={() => setEmptying(true)}
@@ -130,6 +133,12 @@ export function RecycleBin({ items, days }: { items: BinItem[]; days: number }) 
                     Deleted {formatDate(item.deletedAt)} ·{" "}
                     <span className={cn(left <= 3 && "font-bold text-[#7d1a23]")}>{left === 1 ? "1 day left" : `${left} days left`}</span>
                   </span>
+                  {!canManage ? (
+                    <p className="mt-auto flex items-center gap-1.5 border-t border-grey/30 pt-3 text-xs text-dark-grey [&_svg]:size-3.5">
+                      <Lock strokeWidth={1.75} />
+                      An admin can restore this
+                    </p>
+                  ) : (
                   <div className="mt-auto flex gap-2 border-t border-grey/30 pt-3">
                     <button
                       type="button"
@@ -149,6 +158,7 @@ export function RecycleBin({ items, days }: { items: BinItem[]; days: number }) 
                       Delete forever
                     </button>
                   </div>
+                  )}
                 </div>
               </li>
             )

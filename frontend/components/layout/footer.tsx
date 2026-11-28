@@ -8,6 +8,7 @@ import type { Catalog } from "@/lib/catalog-shared"
 import { watchPath } from "@/lib/watches"
 import { cn } from "@/lib/utils"
 import { BRAND } from "@/brand/brand"
+import { ContactDetails } from "./contact-details"
 import { FooterA11yLink, FooterBreadcrumbShare, FooterControlPanel, FooterLink } from "./footer-client"
 
 const ACCESSIBILITY = {
@@ -56,7 +57,12 @@ const categories = (catalog: Catalog): FooterCategory[] => [
   {
     label: "Help and support",
     icon: "faq",
-    links: [{ label: "Get in touch", href: localPath(ROUTES.getInTouch) }],
+    links: [
+      { label: "Get in touch", href: localPath(ROUTES.getInTouch) },
+      { label: "FAQ", href: `${localPath(ROUTES.help)}#faq` },
+      { label: "Privacy policy", href: `${localPath(ROUTES.help)}#privacy` },
+      { label: "Terms and conditions", href: `${localPath(ROUTES.help)}#terms` },
+    ],
   },
 ]
 
@@ -125,6 +131,11 @@ export async function Footer() {
           </nav>
         </div>
 
+        {/* Contact details and social links from the dashboard (hidden while none are set). */}
+        <div className="full-grid pb-8 m:pb-10">
+          <ContactDetails className="col-[main] [&_dl]:m:grid-cols-3 [&_dl]:xl:grid-cols-5" />
+        </div>
+
         <div role="separator" className="mx-[var(--outer-margin)] h-px bg-grey" />
 
         <div className="full-grid pt-[1.875rem] pb-5">
@@ -137,6 +148,16 @@ export async function Footer() {
           <ul className="col-[main] flex flex-wrap justify-center gap-2.5 text-[clamp(0.75rem,0.625rem+0.3125vw,1rem)] leading-[1.375] whitespace-nowrap text-light-black [&>li:not(:last-child)]:after:ms-2.5 [&>li:not(:last-child)]:after:content-['-']">
             <li>
               © {SITE_NAME} {new Date().getFullYear()}
+            </li>
+            <li>
+              <Link href={`${localPath(ROUTES.help)}#privacy`} className="hover:text-accent hover:underline">
+                Privacy policy
+              </Link>
+            </li>
+            <li>
+              <Link href={`${localPath(ROUTES.help)}#terms`} className="hover:text-accent hover:underline">
+                Terms and conditions
+              </Link>
             </li>
           </ul>
         </section>

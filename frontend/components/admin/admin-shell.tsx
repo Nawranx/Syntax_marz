@@ -6,7 +6,9 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import {
   ChevronDown,
   ExternalLink,
+  Contact as ContactIcon,
   Film,
+  HelpCircle,
   LayoutDashboard,
   LogOut,
   Mail,
@@ -16,6 +18,7 @@ import {
   Settings,
   ShoppingBag,
   Trash2,
+  Users,
   Watch,
   X,
 } from "lucide-react"
@@ -52,7 +55,7 @@ function useCollapsed() {
   return [collapsed, toggle] as const
 }
 
-type NavItem = { href: string; label: string; icon: typeof Watch; description: string }
+type NavItem = { href: string; label: string; icon: typeof Watch; description: string; adminOnly?: boolean }
 
 const SECTIONS: { title?: string; items: NavItem[] }[] = [
   {
@@ -71,8 +74,16 @@ const SECTIONS: { title?: string; items: NavItem[] }[] = [
     ],
   },
   {
+    title: "Content",
+    items: [
+      { href: adminHref("faq"), label: "FAQ", icon: HelpCircle, description: "Questions and answers, the privacy policy and the terms on the Help page." },
+      { href: adminHref("contact"), label: "Contact", icon: ContactIcon, description: "Address, WhatsApp, phone, email, opening hours and social media links." },
+    ],
+  },
+  {
     title: "Manage",
     items: [
+      { href: adminHref("users"), label: "Users", icon: Users, description: "Invite admins and staff, change roles and resend passwords.", adminOnly: true },
       { href: adminHref("recycle-bin"), label: "Recycle bin", icon: Trash2, description: "Deleted items wait here for 30 days. Restore them or delete them for good." },
       { href: adminHref("settings"), label: "Settings", icon: Settings, description: "Your name, email and password." },
     ],
@@ -88,6 +99,8 @@ export const ORDER_TABS: { status: OrderStatus; label: string }[] = [
 ]
 
 type Props = {
+  /** ADMIN: everything; STAFF: no Users page. */
+  role: "ADMIN" | "STAFF"
   unread: number
   orders: Record<OrderStatus, number>
   /** Items in the recycle bin. */
@@ -102,7 +115,7 @@ type Props = {
  * to icons with the button next to the logo or Ctrl+B, remembered on this device; a drawer on phones) and the
  * work area with a large page title and the account menu.
  */
-export function AdminShell({ unread, orders, binned, name, children }: Props) {
+export function AdminShell({ role, unread, orders, binned, name, children }: Props) {
   const pathname = decodeURIComponent(usePathname())
   const status = useSearchParams().get("status")
   const router = useRouter()
@@ -168,7 +181,9 @@ export function AdminShell({ unread, orders, binned, name, children }: Props) {
         </div>
 
         <div className="flex-1 overflow-x-hidden overflow-y-auto px-3 pb-3">
-          {SECTIONS.map((section, i) => (
+          {SECTIONS.map((section) => ({ ...section, items: section.items.filter((item) => !item.adminOnly || role === "ADMIN") }))
+            .filter((section) => section.items.length)
+            .map((section, i) => (
             <div key={section.title ?? "main"} className={cn(i > 0 && "mt-5")}>
               {section.title &&
                 (slim ? (
@@ -313,7 +328,7 @@ export function AdminShell({ unread, orders, binned, name, children }: Props) {
               </h1>
               {current && <p className="mt-0.5 hidden text-sm text-dark-grey s:block">{current.description}</p>}
             </div>
-            <AccountMenu name={name} onSignOut={signOut} />
+            <AccountMenu name={name} role={role} onSignOut={signOut} />
           </header>
           <main className="flex-1 px-4 pt-4 pb-8 m:px-8">{children}</main>
         </div>
@@ -323,7 +338,7 @@ export function AdminShell({ unread, orders, binned, name, children }: Props) {
 }
 
 /** Account pill at the top right: name, with Settings, View site and Sign out. */
-function AccountMenu({ name, onSignOut }: { name: string; onSignOut: () => void }) {
+function AccountMenu({ name, role, onSignOut }: { name: string; role: "ADMIN" | "STAFF"; onSignOut: () => void }) {
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
 
@@ -353,7 +368,10 @@ function AccountMenu({ name, onSignOut }: { name: string; onSignOut: () => void 
         <span className="grid size-8 place-items-center rounded-full bg-ink font-[family-name:var(--font-display)] text-base text-rose-gold">
           {name.slice(0, 1).toUpperCase()}
         </span>
-        <span className="hidden text-sm font-medium s:block">{name}</span>
+        <span className="hidden text-start leading-tight s:block">
+          <span className="block text-sm font-medium">{name}</span>
+          <span className="block text-[0.6875rem] text-dark-grey">{role === "ADMIN" ? "Admin" : "Staff"}</span>
+        </span>
         <ChevronDown className={cn("size-4 text-dark-grey transition-transform", open && "rotate-180")} strokeWidth={1.5} />
       </button>
       {open && (

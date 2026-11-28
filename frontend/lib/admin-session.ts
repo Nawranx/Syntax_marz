@@ -1,7 +1,7 @@
 import "server-only"
 import { adminFetch, BackendError } from "@/lib/backend"
 
-export type AdminProfile = { name: string; email: string; passwordSource: "env" | "database"; passwordUpdatedAt: string | null }
+export type AdminProfile = { id: string; role: "ADMIN" | "STAFF"; name: string; email: string; passwordSource: "env" | "database"; passwordUpdatedAt: string | null }
 
 /** The signed-in admin (checked by the backend), or null with whether an admin account exists at all. */
 export async function getAdminSession(): Promise<{ account: AdminProfile | null; configured: boolean }> {
