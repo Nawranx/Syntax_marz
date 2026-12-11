@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next"
 import localFont from "next/font/local"
+import Script from "next/script"
 import { PreferencesProvider, preferencesScript } from "@/components/providers/preferences"
 import { BRAND } from "@/brand/brand"
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site"
@@ -51,10 +52,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-SG" dir="ltr" className={`${manrope.variable} ${cormorant.variable}`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: preferencesScript }} />
-      </head>
       <body>
+        <Script id="preferences" strategy="beforeInteractive">
+          {preferencesScript}
+        </Script>
         <PreferencesProvider>{children}</PreferencesProvider>
       </body>
     </html>
