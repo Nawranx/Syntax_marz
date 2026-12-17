@@ -13,7 +13,9 @@ const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "")
 export function whatsappOrderUrl(number: string, watch: Watch, colour?: number, intent: "order" | "price" = "order") {
   const page = SITE_URL ? `${SITE_URL}${localPath(watchPath(watch.slug))}` : ""
   const name = colour ? watch.colours[colour - 1] : undefined
-  const photo = colour && SITE_URL ? `${SITE_URL}${watch.images[colour - 1]}` : ""
+  // Photos from the dashboard are full Cloudinary addresses; only paths on this site get the site address in front.
+  const image = colour ? watch.images[colour - 1] : undefined
+  const photo = !image ? "" : /^https?:\/\//.test(image) ? image : SITE_URL ? `${SITE_URL}${image}` : ""
   const text = [
     `Hello Marz, ${intent === "price" ? "could you tell me the price of" : "I would like to order"} the ${watch.name} (${watch.kicker} line)${name ? `, colour: ${name}` : ""}${intent === "price" ? "?" : "."}`,
     photo && `Photo: ${photo}`,

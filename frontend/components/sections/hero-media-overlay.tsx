@@ -124,13 +124,13 @@ export function HeroMediaOverlay({
       id="hero"
       className={cn(
         "hero-media-overlay relative full-grid -mt-[calc(var(--nav-main-bar-height)-1px)] bg-surface",
-        reducedMotion ? "h-[100svh]" : "h-[200vh]",
+        reducedMotion ? "h-[100svh]" : "h-[calc(var(--svh)*200)]",
         className,
       )}
     >
       {/* Media: sticky product photo, with the dark overlay that fades in as you scroll. */}
       <div
-        className="sticky top-0 col-[doc] row-start-1 h-[calc(100vh+2px)] w-full overflow-hidden pt-[var(--nav-main-bar-height)]"
+        className="sticky top-0 col-[doc] row-start-1 h-[calc(var(--svh)*100+2px)] w-full overflow-hidden pt-[var(--nav-main-bar-height)]"
         onClick={onMediaClick}
       >
         {video ? (
@@ -167,7 +167,7 @@ export function HeroMediaOverlay({
 
       {/* Text block: rises in on load, fades out on scroll. */}
       <motion.div
-        className="pointer-events-none absolute inset-x-0 top-0 z-[2] full-grid h-[100vh] content-end"
+        className="pointer-events-none absolute inset-x-0 top-0 z-[2] full-grid h-[calc(var(--svh)*100)] content-end"
         style={{ opacity: reducedMotion ? (installationVisible ? 0 : 1) : focusWithin ? 0 : textOpacity }}
         data-isinteractive={!installationVisible}
       >
@@ -199,7 +199,7 @@ export function HeroMediaOverlay({
 
       {/* Featured cards: rise into place once the overlay is in. */}
       <div
-        className="sticky top-0 z-[3] col-[doc] row-start-1 grid h-[100vh] content-center overflow-hidden"
+        className="sticky top-0 z-[3] col-[doc] row-start-1 grid h-[calc(var(--svh)*100)] content-center overflow-hidden"
         style={{ pointerEvents: installationVisible ? "auto" : "none" }}
         onFocusCapture={() => update(doneRef.current, true)}
         onBlurCapture={(e) => {
@@ -263,7 +263,7 @@ function ScrollInvit() {
     <motion.div
       ref={ref}
       aria-hidden
-      className="pointer-events-none absolute top-0 z-20 flex h-[100vh] w-full items-end justify-center"
+      className="pointer-events-none absolute top-0 z-20 flex h-[calc(var(--svh)*100)] w-full items-end justify-center"
       style={{ opacity }}
     >
       <motion.div className="scroll-invit sticky bottom-[5vh] text-light-black" style={{ animationPlayState: playState }}>

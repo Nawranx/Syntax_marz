@@ -62,7 +62,7 @@ export function SearchPane() {
           role="dialog"
           aria-modal="true"
           aria-label="Search"
-          className="fixed inset-x-0 top-0 z-[9997] max-h-[100svh] overflow-y-auto bg-white pt-[var(--nav-main-bar-height)] pb-12 m:pb-16"
+          className="fixed inset-x-0 top-0 z-[9997] max-h-[100svh] overflow-y-auto overscroll-contain bg-white pt-[var(--nav-main-bar-height)] pb-12 max-m:top-[var(--nav-main-bar-height)] max-m:max-h-[calc(100svh-var(--nav-main-bar-height))] max-m:pt-0 max-m:pb-[calc(3rem+env(safe-area-inset-bottom))] m:pb-16"
           initial={{ y: "-100%" }}
           animate={{ y: 0 }}
           exit={{ y: "-100%" }}
@@ -72,7 +72,7 @@ export function SearchPane() {
             <div className="col-[main] mx-auto w-[calc(var(--grid-col-unit)*6+var(--grid-gap)*5)] max-w-[500px]">
               <form
                 role="search"
-                className="mt-10 m:mt-[8.25rem]"
+                className="mt-6 m:mt-[8.25rem]"
                 onSubmit={(e) => {
                   e.preventDefault()
                   submit(value)
@@ -157,7 +157,7 @@ export function SearchPane() {
                         <li key={item}>
                           <button
                             type="button"
-                            className="body40 w-full bg-transparent py-[0.3125rem] text-start font-normal text-dark-grey m:hover:font-bold"
+                            className="body40 w-full bg-transparent py-[0.3125rem] max-m:py-2.5 text-start font-normal text-dark-grey m:hover:font-bold"
                             onClick={() => {
                               setValue(item)
                               submit(item)
@@ -179,7 +179,7 @@ export function SearchPane() {
                         <a
                           href={target.href}
                           aria-label={shortcut.ariaLabel}
-                          className="body40 block py-[0.3125rem] font-normal text-light-black decoration-rose-gold decoration-1 underline-offset-4 transition-colors duration-300 hover:text-accent hover:underline transition-colors duration-300 hover:text-accent"
+                          className="body40 block py-[0.3125rem] max-m:py-2.5 font-normal text-light-black decoration-rose-gold decoration-1 underline-offset-4 transition-colors duration-300 hover:text-accent hover:underline transition-colors duration-300 hover:text-accent"
                           {...(target.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                         >
                           {shortcut.label}

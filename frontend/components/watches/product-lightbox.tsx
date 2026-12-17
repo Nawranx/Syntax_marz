@@ -53,7 +53,7 @@ export function ProductLightbox({ name, images, index, onIndexChange, onClose }:
       <DialogPrimitive.Portal>
         <DialogPrimitive.Backdrop className="fixed inset-0 z-[10000] bg-surface transition-opacity duration-300 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
         <DialogPrimitive.Popup
-          className="fixed inset-0 z-[10001] flex flex-col outline-none transition-opacity duration-300 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0"
+          className="fixed inset-0 z-[10001] flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] outline-none transition-opacity duration-300 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0"
           onKeyDown={(e) => {
             if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return
             e.preventDefault()
@@ -138,7 +138,7 @@ export function ProductLightbox({ name, images, index, onIndexChange, onClose }:
 
           <div className="grid justify-items-center gap-3 px-[var(--outer-margin)] pt-3 pb-6">
             {count > 1 && (
-              <ul aria-label="Thumbnails" className="flex gap-3">
+              <ul aria-label="Thumbnails" className="flex gap-3 max-m:max-w-full max-m:gap-2 max-m:overflow-x-auto max-m:p-1 max-m:[scrollbar-width:none]">
                 {images.map((src, i) => (
                   <li key={src}>
                     <button

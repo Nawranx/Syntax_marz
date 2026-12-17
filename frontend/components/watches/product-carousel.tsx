@@ -93,7 +93,7 @@ export function ProductCarousel({ name, images, variant = "detail", href, priori
         "btn-icon btn-translucent-dark absolute top-1/2 z-[1] -translate-y-1/2 transition-[opacity,background] duration-300",
         dir < 0 ? "start-2 m:start-3" : "end-2 m:end-3",
         card &&
-          "size-10 [&_svg]:size-3.5 [@media(hover:hover)]:size-8 [@media(hover:hover)]:[&_svg]:size-3 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/carousel:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100",
+          "size-10 [&_svg]:size-3.5 [@media(hover:none)]:hidden [@media(hover:hover)]:size-8 [@media(hover:hover)]:[&_svg]:size-3 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/carousel:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100",
       )}
     >
       <Icon type={dir < 0 ? "movePrevious" : "moveNext"} className="rtl:-scale-x-100" />

@@ -12,7 +12,7 @@ import { BRAND } from "@/brand/brand"
 import { useNav } from "./nav-context"
 
 const toolClass =
-  "pointer-events-auto relative flex min-w-10 items-center justify-center gap-[0.5em] px-2 py-[0.8rem] legend100 font-normal text-light-black transition-colors duration-300 hover:text-bordeaux focus-visible:text-bordeaux [&_svg]:size-5 [&_svg]:transition-transform [&_svg]:duration-300 hover:[&_svg]:-translate-y-0.5 m:[&_svg]:size-[1.35rem] " +
+  "pointer-events-auto relative flex min-w-10 max-m:min-w-11 items-center justify-center gap-[0.5em] px-2 py-[0.8rem] legend100 font-normal text-light-black transition-colors duration-300 hover:text-bordeaux focus-visible:text-bordeaux [&_svg]:size-5 [&_svg]:transition-transform [&_svg]:duration-300 hover:[&_svg]:-translate-y-0.5 m:[&_svg]:size-[1.35rem] " +
   "after:absolute after:inset-x-2 after:bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-bordeaux after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100 focus-visible:after:scale-x-100"
 
 function Burger({ open }: { open: boolean }) {
@@ -60,7 +60,7 @@ function HomeLogoLink({ className }: { className?: string }) {
         alt=""
         width={BRAND.logos.horizontalOnLight.width}
         height={BRAND.logos.horizontalOnLight.height}
-        className="h-7 w-auto object-contain m:h-8"
+        className="h-6 w-auto object-contain m:h-8"
       />
     </Link>
   )
@@ -95,6 +95,18 @@ export function MainBar() {
             <Burger open={anyOpen} />
             <span className="max-m:visually-hidden">{anyOpen ? "Close" : "Menu"}</span>
           </button>
+          {/* Phones: search sits beside the menu, so the centred logo has room between the two icon groups. */}
+          <button
+            type="button"
+            className={cn(toolClass, "m:hidden", anyOpen && "pointer-events-none opacity-0")}
+            aria-expanded={nav.pane === "search"}
+            aria-hidden={anyOpen}
+            onClick={() => nav.open("search")}
+            tabIndex={anyOpen ? -1 : undefined}
+          >
+            <BrandIcon type="search" />
+            <span className="visually-hidden">Search</span>
+          </button>
         </li>
         <li className="flex items-center">
           <motion.div
@@ -106,13 +118,14 @@ export function MainBar() {
           >
             <button
               type="button"
-              className={toolClass}
+              className={cn(toolClass, "max-m:hidden")}
               aria-expanded={nav.pane === "search"}
               onClick={() => nav.open("search")}
               tabIndex={anyOpen ? -1 : undefined}
             >
               <BrandIcon type="search" />
-              <span className="max-m:visually-hidden">Search</span>
+              {/* Small tablets: icon only, so the labels don't run into the centred logo. */}
+              <span className="max-[60rem]:visually-hidden">Search</span>
             </button>
             <Link
               href={localPath(ROUTES.getInTouch)}
@@ -120,7 +133,7 @@ export function MainBar() {
               tabIndex={anyOpen ? -1 : undefined}
             >
               <BrandIcon type="contact" />
-              <span className="max-m:visually-hidden">Get in touch</span>
+              <span className="max-[60rem]:visually-hidden">Get in touch</span>
             </Link>
             <Link
               href={localPath(ROUTES.wishlist)}

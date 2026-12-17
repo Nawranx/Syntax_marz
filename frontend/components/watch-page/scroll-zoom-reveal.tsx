@@ -36,27 +36,29 @@ export function ScrollZoomReveal({ video, images, alt, leftText, rightText }: Pr
   const { reducedMotion } = usePreferences()
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] })
   const width = useTransform(scrollYProgress, [0, 1], ["15vw", "100vw"])
-  const height = useTransform(scrollYProgress, [0, 1], ["5vh", "100vh"])
+  // Small-viewport height units, so the frame does not jump while the iOS address bar shows and hides.
+  const height = useTransform(scrollYProgress, [0, 1], [5, 100], { clamp: true })
+  const heightCss = useTransform(height, (h) => `calc(var(--svh) * ${h})`)
   const borderRadius = useSpring(useTransform(scrollYProgress, [0, 1], [50, 0]), { stiffness: 90, damping: 25, mass: 0.6 })
   // The words beside the video fade out as it grows and pushes them off the screen, so no half-cut word stays.
   const sideOpacity = useTransform(scrollYProgress, [0.15, 0.4], [1, 0])
 
   if (reducedMotion) {
     return (
-      <section aria-label={alt} className="relative h-[100vh] overflow-hidden bg-white">
+      <section aria-label={alt} className="relative h-[calc(var(--svh)*100)] overflow-hidden bg-white">
         <Media video={video} images={images} alt={alt} still />
       </section>
     )
   }
 
   return (
-    <section ref={ref} aria-label={alt} className="relative h-[400vh] bg-white">
-      <div className="sticky top-0 flex h-[100vh] items-center justify-center gap-2.5 overflow-hidden px-5 m:gap-4 xxl:gap-5">
+    <section ref={ref} aria-label={alt} className="relative h-[calc(var(--svh)*250)] bg-white m:h-[400vh]">
+      <div className="sticky top-0 flex h-[calc(var(--svh)*100)] items-center justify-center gap-2.5 overflow-hidden px-5 m:gap-4 xxl:gap-5">
         <motion.span style={{ opacity: sideOpacity }} className="w-[100px] shrink-0 text-end font-[family-name:var(--font-display)] text-[22px] font-medium whitespace-nowrap text-light-black m:w-[160px] m:text-[40px] xxl:w-[250px] xxl:text-[55px]">
           {leftText}
         </motion.span>
-        <motion.div style={{ width, height, borderRadius }} className="relative shrink-0 overflow-hidden bg-surface">
-          <div className="absolute top-1/2 left-1/2 h-[100vh] w-[100vw] -translate-x-1/2 -translate-y-1/2">
+        <motion.div style={{ width, height: heightCss, borderRadius }} className="relative shrink-0 overflow-hidden bg-surface">
+          <div className="absolute top-1/2 left-1/2 h-[calc(var(--svh)*100)] w-[100vw] -translate-x-1/2 -translate-y-1/2">
             <Media video={video} images={images} alt={alt} />
           </div>
         </motion.div>

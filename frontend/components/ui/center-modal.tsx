@@ -27,14 +27,14 @@ export function CenterModal({ open, onOpenChange, title, description, children, 
       <DialogPrimitive.Portal>
         <DialogPrimitive.Backdrop className="fixed inset-0 z-[10000] bg-ink/35 backdrop-blur-[6px] transition-opacity duration-300 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
         <DialogPrimitive.Popup
-          className="fixed inset-0 z-[10001] grid place-items-center overflow-y-auto p-4 outline-none transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] data-[ending-style]:translate-y-4 data-[ending-style]:opacity-0 data-[starting-style]:translate-y-4 data-[starting-style]:opacity-0 m:p-8"
+          className="fixed inset-0 z-[10001] grid place-items-center overflow-y-auto p-4 outline-none transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] data-[ending-style]:translate-y-4 data-[ending-style]:opacity-0 data-[starting-style]:translate-y-4 data-[starting-style]:opacity-0 max-m:place-items-end max-m:overflow-hidden max-m:p-0 max-m:pt-[max(1rem,env(safe-area-inset-top))] m:p-8"
           onClick={(e) => {
             if (e.target === e.currentTarget) onOpenChange(false)
           }}
         >
           <div
             className={cn(
-              "relative flex max-h-[min(90vh,60rem)] w-full flex-col overflow-hidden rounded-2xl bg-white shadow-[0_30px_80px_-20px_rgb(26_10_14/0.55)] ring-1 ring-grey/40",
+              "relative flex max-h-[min(90vh,60rem)] w-full flex-col overflow-hidden rounded-2xl bg-white max-m:max-h-full max-m:rounded-b-none max-m:pb-[env(safe-area-inset-bottom)] shadow-[0_30px_80px_-20px_rgb(26_10_14/0.55)] ring-1 ring-grey/40",
               size === "sm" && "max-w-md",
               size === "md" && "max-w-2xl",
               size === "lg" && "max-w-4xl",
@@ -49,7 +49,7 @@ export function CenterModal({ open, onOpenChange, title, description, children, 
                 <X strokeWidth={1.5} />
               </DialogPrimitive.Close>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">{children}</div>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5">{children}</div>
             {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-grey/30 bg-surface/60 px-6 py-4">{footer}</div>}
           </div>
         </DialogPrimitive.Popup>

@@ -1,6 +1,7 @@
 "use client"
 
-import { motion, transform, useScroll, useTransform } from "framer-motion"
+import { useState } from "react"
+import { motion, transform, useMotionValueEvent, useScroll, useTransform } from "framer-motion"
 import { useNav } from "@/components/navigation/nav-context"
 import { usePreferences } from "@/components/providers/preferences"
 import { AddToCart } from "@/components/cart/add-to-cart"
@@ -15,11 +16,16 @@ import { useWatchStyle } from "./style-context"
 function PinnedOrder({ watch }: { watch: Watch }) {
   const nav = useNav()
   const { style } = useWatchStyle()
+  // Phones: the pill would sit on the title and the main photo, so it waits until the cover has scrolled away.
+  const { scrollY } = useScroll()
+  const [pastCover, setPastCover] = useState(false)
+  useMotionValueEvent(scrollY, "change", (y) => setPastCover(y > window.innerHeight * 0.9))
   return (
     <div
       inert={!nav.pinned}
       className={cn(
         "fixed end-[var(--outer-margin)] z-[9990] transition-[top,opacity] duration-300 ease-[cubic-bezier(0.25,0.1,0.35,1)]",
+        !pastCover && "max-m:pointer-events-none max-m:invisible max-m:opacity-0",
         nav.pinned
           ? "top-[calc(var(--nav-main-bar-height)+1.38rem)] opacity-100"
           : "top-[calc(var(--nav-main-bar-height)+1.38rem-5rem)] opacity-0",

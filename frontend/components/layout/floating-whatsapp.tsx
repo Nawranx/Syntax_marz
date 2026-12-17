@@ -33,7 +33,7 @@ export function FloatingWhatsApp() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`Chat with Marz on WhatsApp: ${GREETING}`}
-      className="group fixed end-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[9989] flex items-center m:end-6 m:bottom-6"
+      className="group fixed end-[calc(1rem+env(safe-area-inset-right))] bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[9989] flex items-center m:end-6 m:bottom-6"
     >
       <span
         aria-hidden

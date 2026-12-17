@@ -93,7 +93,9 @@
   --m-h-space: 7vh;
   --l-h-space: 10vh;
   --xl-h-space: 120vw;
-  --btn-height: 2.5rem;
+  --btn-height: 2.75rem; /* 44px tap target on phones too */
+  /* 1% of the small viewport height: stays put while the iOS address bar shows and hides (1vh where svh is unsupported). */
+  --svh: 1vh;
 
   /* navigation */
   --nav-main-bar-height: clamp(3.75rem, calc(3.352rem + 1.634vw), 5.313rem);
@@ -115,6 +117,12 @@
   --radius: 0.625rem;
 
   color-scheme: light;
+}
+
+@supports (height: 1svh) {
+  :root {
+    --svh: 1svh;
+  }
 }
 
 @media (min-width: 48rem) {

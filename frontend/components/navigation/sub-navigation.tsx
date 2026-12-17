@@ -136,7 +136,7 @@ export function SubNavigation({ heading, items, actions, back }: Props) {
             type="button"
             aria-label="Close"
             onClick={close}
-            className="sub-close absolute end-[1.8rem] top-0 z-[3] flex translate-y-5 rounded-full border-[0.5px] border-grey bg-white p-[0.575rem] text-light-black transition-colors duration-300 hover:text-accent [&_svg]:size-2.5"
+            className="sub-close absolute end-[1.8rem] top-0 z-[3] flex translate-y-5 rounded-full after:absolute after:-inset-2 after:content-[''] border-[0.5px] border-grey bg-white p-[0.575rem] text-light-black transition-colors duration-300 hover:text-accent [&_svg]:size-2.5"
           >
             <Icon type="close" />
           </button>

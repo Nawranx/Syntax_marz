@@ -79,7 +79,7 @@ function SectionPane({ index, desktop }: { index: number; desktop: boolean }) {
           <button
             type="button"
             aria-label="Back"
-            className="-ms-2 mt-1 flex bg-transparent p-2"
+            className="-ms-2 mt-1 flex bg-transparent p-2 max-m:-my-1 max-m:min-h-11 max-m:min-w-11 max-m:items-center"
             onClick={() => nav.setSection(null)}
           >
             <Icon type="chevron" className="-scale-100" />
@@ -174,7 +174,7 @@ export function MenuPanes() {
                         type="button"
                         aria-expanded={active}
                         className={cn(
-                          "mb-[min(1.2vh,0.88rem)] flex w-full items-start justify-between bg-transparent p-0 text-start text-[1.125rem] font-bold transition-opacity duration-300",
+                          "mb-[min(1.2vh,0.88rem)] flex w-full items-start justify-between bg-transparent p-0 text-start text-[1.125rem] font-bold transition-opacity duration-300 max-m:mb-0 max-m:min-h-11 max-m:items-center",
                           "transition-colors duration-300 hover:text-accent m:mb-5 m:text-[1.18rem]",
                           active ? "text-accent underline decoration-2 underline-offset-8" : "text-light-black",
                         )}
@@ -195,7 +195,7 @@ export function MenuPanes() {
                         <li key={shortcut.href}>
                           <a
                             href={target.href}
-                            className="text-base font-normal text-current decoration-rose-gold decoration-1 underline-offset-4 transition-colors duration-300 hover:text-accent hover:underline"
+                            className="text-base font-normal text-current max-m:inline-block max-m:py-2 decoration-rose-gold decoration-1 underline-offset-4 transition-colors duration-300 hover:text-accent hover:underline"
                             {...(target.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                           >
                             {shortcut.label}

@@ -32,7 +32,7 @@ function Overlay() {
       {nav.pane && (
         <motion.div
           aria-hidden="true"
-          className="fixed inset-0 z-[9996] bg-accent/30 backdrop-blur-[5px]"
+          className="fixed inset-0 z-[9996] bg-accent/30 backdrop-blur-[5px] max-m:top-[var(--nav-main-bar-height)]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

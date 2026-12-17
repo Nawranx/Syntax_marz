@@ -17,7 +17,7 @@ export function WatchCard({ watch, className, priority }: { watch: Watch; classN
   const href = localPath(watchPath(watch.slug))
   return (
     <SpotlightCard className={cn("h-full", className)}>
-      <article className="flex h-full flex-col overflow-hidden rounded-xl bg-white ring-1 ring-grey/40">
+      <article className="relative flex h-full flex-col overflow-hidden rounded-xl bg-white ring-1 ring-grey/40">
         <div className="relative p-2">
           <DiscountBadge percent={watch.discountPercent} className="absolute start-4 top-4 z-10 px-2.5 py-1 text-xs shadow-sm" />
           <ProductCarousel variant="card" name={watch.name} images={watch.images} href={href} priority={priority} />
@@ -34,9 +34,14 @@ export function WatchCard({ watch, className, priority }: { watch: Watch; classN
               <StockNote watch={watch} />
             </span>
           </Link>
-          <div className="relative z-20 mt-3 flex items-center gap-2">
-            <AddToCart watch={watch} variant="secondary" className="min-w-0 flex-1 [&_.btn]:text-[0.6875rem] [&_.btn]:tracking-[0.06em] [&_.btn]:[--gap:0.375rem] [&_.btn]:[--padding:0.75rem] [&_svg]:size-3.5" />
-            <FavouriteButton watch={watch} />
+          {/* Narrow two-column phone cards: the button takes the full row and the heart sits on the photo. */}
+          <div className="z-20 mt-3 flex items-center gap-2 s:relative">
+            <AddToCart
+              watch={watch}
+              variant="secondary"
+              className="min-w-0 flex-1 [&_.btn]:text-[0.6875rem] [&_.btn]:tracking-[0.06em] [&_.btn]:[--gap:0.375rem] [&_.btn]:[--padding:0.75rem] [&_svg]:size-3.5 max-s:[&.btn]:text-[0.6875rem] max-s:[&.btn]:tracking-[0.04em] max-s:[&.btn]:[--gap:0.375rem] max-s:[&.btn]:[--padding:0.5rem]"
+            />
+            <FavouriteButton watch={watch} className="max-s:absolute max-s:end-4 max-s:top-4 max-s:z-20" />
           </div>
         </div>
       </article>

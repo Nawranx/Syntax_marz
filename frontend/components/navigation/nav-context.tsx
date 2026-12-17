@@ -36,10 +36,16 @@ export function NavProvider({ children }: { children: React.ReactNode }) {
   const [previousPathname, setPreviousPathname] = useState(pathname)
   const lastFocus = useRef<HTMLElement | null>(null)
   const catalog = useCatalog()
+  // Phones: an open pane adds a history entry, so the browser's Back button closes it instead of leaving the page.
+  const historyEntry = useRef(false)
 
   const open = useCallback(
     (next: Exclude<Pane, null>, nextSection: number | null = null) => {
       lastFocus.current = document.activeElement as HTMLElement | null
+      if (!historyEntry.current && !matchMedia(DESKTOP).matches) {
+        window.history.pushState({ ...window.history.state, marzPane: true }, "")
+        historyEntry.current = true
+      }
       setPane(next)
       // From 768px the menu opens with the section matching the current page.
       const matching = sectionForPath(menuSections(catalog), pathname)
@@ -52,6 +58,34 @@ export function NavProvider({ children }: { children: React.ReactNode }) {
     setPane(null)
     setSection(null)
     lastFocus.current?.focus?.({ preventScroll: true })
+    if (historyEntry.current) {
+      historyEntry.current = false
+      // Closed by a link: the navigation adds its own entry. Otherwise take back the one the pane added.
+      const event = window.event
+      const viaLink = event?.type === "click" && (event.target as Element | null)?.closest?.("a[href]")
+      if (!viaLink) window.history.back()
+    }
+  }, [])
+
+  // Back button on phones: first leaves an open menu section, then closes the pane.
+  const current = useRef({ pane, section })
+  useEffect(() => {
+    current.current = { pane, section }
+  })
+  useEffect(() => {
+    const onPopState = () => {
+      if (!historyEntry.current) return
+      if (current.current.pane === "menu" && current.current.section !== null) {
+        setSection(null)
+        window.history.pushState({ ...window.history.state, marzPane: true }, "")
+        return
+      }
+      historyEntry.current = false
+      setPane(null)
+      setSection(null)
+    }
+    window.addEventListener("popstate", onPopState)
+    return () => window.removeEventListener("popstate", onPopState)
   }, [])
 
   const toggle = useCallback((next: Exclude<Pane, null>) => (pane === next ? close() : open(next)), [pane, open, close])
@@ -62,6 +96,10 @@ export function NavProvider({ children }: { children: React.ReactNode }) {
     setPane(null)
     setSection(null)
   }
+  // A new page has its own history entry: the pane's one is no longer ours to take back.
+  useEffect(() => {
+    historyEntry.current = false
+  }, [pathname])
 
   // Scroll lock while a pane is open.
   useEffect(() => {
