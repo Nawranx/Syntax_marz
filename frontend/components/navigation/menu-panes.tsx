@@ -73,6 +73,9 @@ function SectionPane({ index, desktop }: { index: number; desktop: boolean }) {
         className={cn(
           "relative mx-[var(--pane-inset)] mt-5 mb-[5.5rem] h-fit m:mt-[min(12.89vh,8.25rem)] max-m:[--inset-inline:var(--pane-inset)]",
           "[@media(max-height:680px)_and_(min-width:48rem)]:mt-[min(5vh,4rem)]",
+          // Short and up to 1100px wide (phones and tablets in landscape): the close button sits over this column,
+          // so the content starts below it.
+          "[@media(max-height:680px)_and_(min-width:48rem)_and_(max-width:1100px)]:mt-[6.75rem]",
         )}
       >
         <div className="relative mb-3 flex items-center m:hidden">

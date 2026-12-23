@@ -69,7 +69,7 @@ export function SearchPane() {
           transition={{ duration: 0.45, ease: "easeOut" }}
         >
           <div className="full-grid">
-            <div className="col-[main] mx-auto w-[calc(var(--grid-col-unit)*6+var(--grid-gap)*5)] max-w-[500px]">
+            <div className="col-[main] mx-auto w-[calc(var(--grid-col-unit)*6+var(--grid-gap)*5)] max-w-[max(500px,34.72rem)]">
               <form
                 role="search"
                 className="mt-6 m:mt-[8.25rem]"

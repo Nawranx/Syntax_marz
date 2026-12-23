@@ -54,7 +54,7 @@ export function ScrollZoomReveal({ video, images, alt, leftText, rightText }: Pr
   return (
     <section ref={ref} aria-label={alt} className="relative h-[calc(var(--svh)*250)] bg-white m:h-[400vh]">
       <div className="sticky top-0 flex h-[calc(var(--svh)*100)] items-center justify-center gap-2.5 overflow-hidden px-5 m:gap-4 xxl:gap-5">
-        <motion.span style={{ opacity: sideOpacity }} className="w-[100px] shrink-0 text-end font-[family-name:var(--font-display)] text-[22px] font-medium whitespace-nowrap text-light-black m:w-[160px] m:text-[40px] xxl:w-[250px] xxl:text-[55px]">
+        <motion.span style={{ opacity: sideOpacity }} className="w-[100px] shrink-0 text-end font-[family-name:var(--font-display)] text-[22px] font-medium whitespace-nowrap text-light-black m:w-[160px] m:text-[40px] xxl:w-[max(250px,17.36rem)] xxl:text-[max(55px,3.82rem)]">
           {leftText}
         </motion.span>
         <motion.div style={{ width, height: heightCss, borderRadius }} className="relative shrink-0 overflow-hidden bg-surface">
@@ -62,7 +62,7 @@ export function ScrollZoomReveal({ video, images, alt, leftText, rightText }: Pr
             <Media video={video} images={images} alt={alt} />
           </div>
         </motion.div>
-        <motion.span style={{ opacity: sideOpacity }} className="w-[100px] shrink-0 text-start font-[family-name:var(--font-display)] text-[22px] font-medium whitespace-nowrap text-light-black m:w-[160px] m:text-[40px] xxl:w-[250px] xxl:text-[55px]">
+        <motion.span style={{ opacity: sideOpacity }} className="w-[100px] shrink-0 text-start font-[family-name:var(--font-display)] text-[22px] font-medium whitespace-nowrap text-light-black m:w-[160px] m:text-[40px] xxl:w-[max(250px,17.36rem)] xxl:text-[max(55px,3.82rem)]">
           {rightText}
         </motion.span>
       </div>

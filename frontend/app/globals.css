@@ -415,6 +415,21 @@
 }
 
 /*
+ * A bigger invisible hit area for small text links and buttons on touch screens, with no change to how they
+ * look or to the layout: --tap-y / --tap-x say how far it reaches past the element (default 0.75rem / 0.5rem).
+ */
+@utility tap-area {
+  position: relative;
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      inset: calc(var(--tap-y, 0.75rem) * -1) calc(var(--tap-x, 0.5rem) * -1);
+    }
+  }
+}
+
+/*
  * Liquid glass (ref: Framer "Liquid Glass Buttons" and "Glass Submit Button"): a tinted fill (--container)
  * under a soft glass surface. Inset shadows light the edges and shade the shoulder, a reflection sweeps
  * across on hover, the button lifts on hover and squashes slightly when pressed. Text colour is --text.
@@ -466,6 +481,16 @@
     transform: translateY(1px) scale(0.988, 0.965);
     transition-duration: 0.8s, 0.12s, 0.12s, 0.3s;
   }
+  /* Touch screens have no hover: the hover look (lift, light sweep, bright edge) shows while the finger is on
+     the button instead, and settles when it lifts, so nothing stays stuck after a tap. */
+  @media (hover: none) {
+    &:active {
+      --glass-lift: 3px;
+      --glass-shine: 0%;
+      --glass-edge: #ffffffee;
+      transform: translateY(calc(var(--glass-lift) * -0.5));
+    }
+  }
   &:focus-visible {
     outline: 2px solid rgb(var(--accent));
     outline-offset: 4px;
@@ -501,6 +526,13 @@
       --glass-glow: 0 10px 28px -8px rgb(var(--marz-rose-gold) / 0.75);
     }
   }
+  @media (hover: none) {
+    &:active {
+      --container: linear-gradient(180deg, rgb(var(--marz-rose-gold)), rgb(186 131 108));
+      --glass-edge: #ffffffd9;
+      --glass-glow: 0 10px 28px -8px rgb(var(--marz-rose-gold) / 0.75);
+    }
+  }
 }
 
 /* Secondary: outlined white glass with Bordeaux text (brand v2: secondary = outline). */
@@ -511,6 +543,13 @@
   outline-offset: -1px;
   @media (hover: hover) {
     &:hover {
+      --container: rgb(var(--marz-blush) / 0.9);
+      --glass-glow: 0 10px 24px -10px rgb(var(--marz-bordeaux) / 0.45);
+      outline-color: rgb(var(--marz-bordeaux));
+    }
+  }
+  @media (hover: none) {
+    &:active {
       --container: rgb(var(--marz-blush) / 0.9);
       --glass-glow: 0 10px 24px -10px rgb(var(--marz-bordeaux) / 0.45);
       outline-color: rgb(var(--marz-bordeaux));

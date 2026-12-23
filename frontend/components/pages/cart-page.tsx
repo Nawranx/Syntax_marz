@@ -37,13 +37,14 @@ export function CartPage() {
             <div className="h-64 animate-pulse rounded-2xl bg-surface ring-1 ring-grey/40" />
           </div>
         ) : lines.length === 0 ? (
-          <div className="grid justify-items-center gap-4 rounded-2xl bg-surface px-6 py-16 text-center ring-1 ring-grey/40">
+          <div className="grid justify-items-center gap-4 rounded-2xl bg-surface px-6 py-16 text-center ring-1 ring-grey/40 max-xs:px-3">
             <span className="grid size-16 place-items-center rounded-full bg-white text-bordeaux ring-1 ring-grey/40 [&_svg]:size-7">
               <BrandIcon type="bag" />
             </span>
             <p className="font-[family-name:var(--font-display)] text-2xl">Your cart is empty</p>
             <p className="max-w-sm text-sm text-dark-grey">Browse the collection and add the watches you like. They stay here while you keep shopping.</p>
-            <Link href={collection} className="btn btn-filled btn-dark text-sm">
+            {/* The smallest phones (320px): a little less padding and letter spacing so the button fits the screen. */}
+            <Link href={collection} className="btn btn-filled btn-dark text-sm max-xs:tracking-[0.04em] max-xs:[--padding:0.875rem]">
               Discover the collection
             </Link>
           </div>

@@ -60,7 +60,7 @@ function HomeLogoLink({ className }: { className?: string }) {
         alt=""
         width={BRAND.logos.horizontalOnLight.width}
         height={BRAND.logos.horizontalOnLight.height}
-        className="h-6 w-auto object-contain m:h-8"
+        className="h-6 w-auto object-contain max-xs:h-4 m:h-8"
       />
     </Link>
   )
@@ -83,7 +83,11 @@ export function MainBar() {
         !nav.pinned && !anyOpen && "-translate-y-full",
       )}
     >
-      <ul className="pointer-events-none flex items-center justify-between px-5 l:px-[7.25rem]">
+      {/*
+        Desktop: 7.25rem in from the edges. On ultrawide and curved screens the page content stops at 150rem and
+        centres, so the bar's items follow the content edge too (same offset as where the cap starts, ~2570px).
+      */}
+      <ul className="pointer-events-none flex items-center justify-between px-5 l:px-[max(7.25rem,calc((100vw-150rem)/2-7.036rem))]">
         <li className="-ms-4 flex items-center">
           <button
             type="button"

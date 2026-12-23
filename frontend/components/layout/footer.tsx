@@ -92,7 +92,7 @@ export async function Footer() {
       <section className="flex justify-center pt-10 pb-[3.75rem] m:pb-10">
         <Link href="/" aria-label={`${SITE_NAME} - Go to home page`} className="block transition-transform duration-300 hover:scale-[1.04]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={BRAND.logos.onLight.src} alt="" width={BRAND.logos.onLight.width} height={BRAND.logos.onLight.height} className="h-[60px] w-auto m:h-[77px]" />
+          <img src={BRAND.logos.onLight.src} alt="" width={BRAND.logos.onLight.width} height={BRAND.logos.onLight.height} className="h-[60px] w-auto m:h-[77px] l:h-[max(77px,5.35rem)]" />
         </Link>
       </section>
 
@@ -150,12 +150,12 @@ export async function Footer() {
               © {SITE_NAME} {new Date().getFullYear()}
             </li>
             <li>
-              <Link href={`${localPath(ROUTES.help)}#privacy`} className="hover:text-accent hover:underline">
+              <Link href={`${localPath(ROUTES.help)}#privacy`} className="tap-area [--tap-x:0.25rem] [--tap-y:0.25rem] hover:text-accent hover:underline">
                 Privacy policy
               </Link>
             </li>
             <li>
-              <Link href={`${localPath(ROUTES.help)}#terms`} className="hover:text-accent hover:underline">
+              <Link href={`${localPath(ROUTES.help)}#terms`} className="tap-area [--tap-x:0.25rem] [--tap-y:0.25rem] hover:text-accent hover:underline">
                 Terms and conditions
               </Link>
             </li>
@@ -175,7 +175,7 @@ export async function Footer() {
               <p className="headline50 mb-2.5">Every style, every day</p>
               <Link
                 href={COLLECTION}
-                className="legend100 inline-flex items-center gap-2 font-bold text-accent transition-colors duration-300 hover:text-bordeaux [&_svg]:transition-transform [&_svg]:duration-300 hover:[&_svg]:translate-x-1 [&_svg]:size-3 s:[&_svg]:size-3.5"
+                className="legend100 tap-area inline-flex items-center gap-2 font-bold text-accent transition-colors duration-300 hover:text-bordeaux [&_svg]:transition-transform [&_svg]:duration-300 hover:[&_svg]:translate-x-1 [&_svg]:size-3 s:[&_svg]:size-3.5"
               >
                 Discover the collection
                 <Icon type="arrowRight" />

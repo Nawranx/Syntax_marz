@@ -148,7 +148,7 @@ export function HeroMediaOverlay({
           </video>
         ) : (
           /* Photo area stops above the text block so the watch is never covered by the heading. */
-          <div className="mx-auto h-[calc(100%-14rem)] w-full max-w-[1100px] bg-surface m:h-[calc(100%-17rem)]">
+          <div className="mx-auto h-[calc(100%-14rem)] w-full max-w-[max(1100px,76.39rem)] bg-surface m:h-[calc(100%-17rem)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={image}
@@ -206,7 +206,7 @@ export function HeroMediaOverlay({
           if (!e.currentTarget.contains(e.relatedTarget as Node | null)) update(doneRef.current, false)
         }}
       >
-        <nav aria-label="Featured watches" className={cn("hero-roller mx-auto w-full max-w-[1920px]", installation)}>
+        <nav aria-label="Featured watches" className={cn("hero-roller mx-auto w-full max-w-[max(1920px,133.33rem)]", installation)}>
           <ul
             ref={listRef}
             tabIndex={-1}
@@ -234,7 +234,7 @@ export function HeroMediaOverlay({
                         className="product-photo size-full object-contain px-6 pt-6 pb-[7.5rem] transition-transform duration-700 ease-[ease] group-hover:scale-105"
                       />
                       <figcaption className="relative z-[2] mx-5 mb-[3.75rem] flex flex-col items-center text-center text-balance text-light-black">
-                        <span className="text-[clamp(0.5625rem,0.25rem+1.8519cqw,0.875rem)] leading-[1.43] tracking-[0.125em] text-kicker uppercase">
+                        <span className="text-[clamp(0.6875rem,0.25rem+1.8519cqw,0.875rem)] leading-[1.43] tracking-[0.125em] text-kicker uppercase">
                           {item.kicker}
                         </span>
                         <h3 className="text-[clamp(1.375rem,-0.375rem+10.3704cqw,3.125rem)] leading-none font-[family-name:var(--font-display)] font-medium">{item.title}</h3>

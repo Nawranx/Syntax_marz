@@ -55,9 +55,10 @@ export function SavedList({ ids, onRemove, action }: Props) {
 /** Shown when the wishlist has nothing in it. */
 export function EmptyState({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-md bg-surface p-8 text-center">
+    <div className="rounded-md bg-surface p-8 text-center max-xs:px-3">
       <p className="body40 mb-5 text-dark-grey m:text-lg">{children}</p>
-      <Link href={localPath(ROUTES.collection)} className="btn btn-filled btn-dark inline-flex min-h-11 items-center px-6 text-sm">
+      {/* The smallest phones (320px): a little less padding and letter spacing so the button fits the screen. */}
+      <Link href={localPath(ROUTES.collection)} className="btn btn-filled btn-dark inline-flex min-h-11 items-center px-6 text-sm max-xs:px-3.5 max-xs:tracking-[0.04em]">
         Explore the collection
       </Link>
     </div>

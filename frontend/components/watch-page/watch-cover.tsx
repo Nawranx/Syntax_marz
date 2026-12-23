@@ -1,7 +1,6 @@
 "use client"
 
-import { useState } from "react"
-import { motion, transform, useMotionValueEvent, useScroll, useTransform } from "framer-motion"
+import { motion, transform, useScroll, useTransform } from "framer-motion"
 import { useNav } from "@/components/navigation/nav-context"
 import { usePreferences } from "@/components/providers/preferences"
 import { AddToCart } from "@/components/cart/add-to-cart"
@@ -16,16 +15,13 @@ import { useWatchStyle } from "./style-context"
 function PinnedOrder({ watch }: { watch: Watch }) {
   const nav = useNav()
   const { style } = useWatchStyle()
-  // Phones: the pill would sit on the title and the main photo, so it waits until the cover has scrolled away.
-  const { scrollY } = useScroll()
-  const [pastCover, setPastCover] = useState(false)
-  useMotionValueEvent(scrollY, "change", (y) => setPastCover(y > window.innerHeight * 0.9))
+  // Phones: the pill would pop up over the photos whenever the header comes back on an upward scroll.
+  // They have the page's own Ask for price button and the WhatsApp button instead, so it is desktop only.
   return (
     <div
       inert={!nav.pinned}
       className={cn(
-        "fixed end-[var(--outer-margin)] z-[9990] transition-[top,opacity] duration-300 ease-[cubic-bezier(0.25,0.1,0.35,1)]",
-        !pastCover && "max-m:pointer-events-none max-m:invisible max-m:opacity-0",
+        "fixed end-[var(--outer-margin)] z-[9990] transition-[top,opacity] duration-300 ease-[cubic-bezier(0.25,0.1,0.35,1)] max-m:hidden",
         nav.pinned
           ? "top-[calc(var(--nav-main-bar-height)+1.38rem)] opacity-100"
           : "top-[calc(var(--nav-main-bar-height)+1.38rem-5rem)] opacity-0",
@@ -93,7 +89,8 @@ export function WatchCover({ watch }: { watch: Watch }) {
           <h2 className="headline70 col-[1/span_6] mb-6 text-balance m:col-[1/span_10] m:mb-10 l:col-[1/span_5] l:mb-0">
             {watch.story.headline}
           </h2>
-          <div className="body50 col-[1/span_6] m:col-[4/span_9] l:col-[7/span_6] l:row-start-1 [&>p]:mb-[30px]">
+          {/* 2560px and wider: keep the story to a comfortable reading length (~75 characters a line). */}
+          <div className="body50 col-[1/span_6] m:col-[4/span_9] l:col-[7/span_6] l:row-start-1 [&>p]:mb-[30px] min-[160rem]:[&>p]:max-w-[75ch]">
             <p className="headline30 text-balance">{watch.story.intro}</p>
             <p className="font-light">{watch.story.story}</p>
           </div>

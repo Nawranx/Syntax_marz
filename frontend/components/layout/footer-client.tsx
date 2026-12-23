@@ -19,7 +19,7 @@ export function FooterLink({ href, children }: { href: string; children: ReactNo
     <Link
       href={href}
       aria-current={current ? "page" : undefined}
-      className={cn("text-light-black decoration-rose-gold decoration-1 underline-offset-4 transition-colors duration-300 hover:text-accent hover:underline", current && "font-bold")}
+      className={cn("tap-area text-light-black decoration-rose-gold decoration-1 underline-offset-4 transition-colors duration-300 [--tap-y:0.1875rem] hover:text-accent hover:underline", current && "font-bold")}
     >
       {children}
     </Link>
@@ -72,7 +72,7 @@ export function FooterBreadcrumbShare() {
                       {crumb.label}
                     </span>
                   ) : (
-                    <Link href={crumb.href} className="decoration-rose-gold decoration-1 underline-offset-4 transition-colors duration-300 hover:text-accent hover:underline">
+                    <Link href={crumb.href} className="tap-area [--tap-x:0.25rem] decoration-rose-gold decoration-1 underline-offset-4 transition-colors duration-300 hover:text-accent hover:underline">
                       {crumb.label}
                     </Link>
                   )}

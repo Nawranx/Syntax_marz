@@ -235,7 +235,7 @@ export function LoginForm({ configured }: { configured: boolean }) {
                   <PasswordInput name="password" required autoComplete="current-password" />
                 </label>
                 <div className="mb-5 flex justify-end">
-                  <button type="button" onClick={() => go("email")} className="text-xs font-bold text-accent hover:underline">
+                  <button type="button" onClick={() => go("email")} className="tap-area text-xs font-bold text-accent hover:underline">
                     Forgot password?
                   </button>
                 </div>
